@@ -2,7 +2,8 @@
 
 Branch: `feature/google-classroom`. Resume here after a context reset: read this file first.
 
-## Status: sections 1-7 done, moving to final verification
+## Status: done. All 7 sections complete; final verification (lint/i18n/build/test, full suite) green;
+CLASSROOM_REPORT.md written.
 
 ## Architecture decisions
 
@@ -265,4 +266,5 @@ Branch: `feature/google-classroom`. Resume here after a context reset: read this
 - [x] 5. UI and notifications
 - [x] 6. Security and privacy
 - [x] 7. Tests and docs
-- [ ] Final verification
+- [x] Final verification: `npm run lint`, `npm run i18n:check`, `npm run build`, `npm test` (full suite:
+      374 passed, 1 pre-existing skip, 0 failed) all green. `CLASSROOM_REPORT.md` written.
