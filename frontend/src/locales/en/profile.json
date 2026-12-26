@@ -13,5 +13,28 @@
   "currentPassword": "Current password",
   "passwordChanged": "Password changed. We sent you a confirmation email.",
   "passwordChangeFailed": "Could not change your password.",
-  "googleNoPassword": "You sign in with Google, so there is no Gradix password to change."
+  "googleNoPassword": "You sign in with Google, so there is no Gradix password to change.",
+  "classroom": {
+    "title": "Google Classroom",
+    "description": "Connect your Google account to import classes, post assignments and send grades back.",
+    "loadFailed": "Could not load your Google Classroom connection.",
+    "notConnected": "Not connected yet.",
+    "connect": "Connect Google Classroom",
+    "connected": "Google Classroom connected.",
+    "connectedScopeWarning": "Google Classroom connected, but with fewer permissions than Gradix needs for every feature.",
+    "connectFailed": "Could not connect Google Classroom.",
+    "connectedAs": "Connected as",
+    "connectedOk": "Connected and working.",
+    "needsReconnect": "Reconnect needed",
+    "needsReconnectHint": "Your Google Classroom connection has expired or been revoked. Reconnect to keep importing classes, posting assignments and sending grades.",
+    "missingScopesTitle": "Some permissions are missing",
+    "missingScopesHint": "Posting assignments and sending grades back to Google Classroom will not work until you reconnect and allow every permission.",
+    "reconnect": "Reconnect Google Classroom",
+    "reconnectAnyway": "Reconnect",
+    "disconnect": "Disconnect",
+    "disconnected": "Google Classroom disconnected.",
+    "disconnectFailed": "Could not disconnect Google Classroom.",
+    "disconnectTitle": "Disconnect Google Classroom?",
+    "disconnectBody": "Gradix will no longer be able to import classes, post assignments or send grades for this account. Classes already imported stay as Gradix groups."
+  }
 }

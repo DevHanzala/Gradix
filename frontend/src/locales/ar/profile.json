@@ -13,5 +13,28 @@
   "currentPassword": "كلمة المرور الحالية",
   "passwordChanged": "تم تغيير كلمة المرور. أرسلنا لك رسالة تأكيد.",
   "passwordChangeFailed": "تعذّر تغيير كلمة المرور.",
-  "googleNoPassword": "تسجّل الدخول عبر Google، لذا لا توجد كلمة مرور Gradix لتغييرها."
+  "googleNoPassword": "تسجّل الدخول عبر Google، لذا لا توجد كلمة مرور Gradix لتغييرها.",
+  "classroom": {
+    "title": "Google Classroom",
+    "description": "اربط حسابك في Google لاستيراد الصفوف ونشر الواجبات وإرسال الدرجات.",
+    "loadFailed": "تعذّر تحميل اتصال Google Classroom الخاص بك.",
+    "notConnected": "غير متصل بعد.",
+    "connect": "ربط Google Classroom",
+    "connected": "تم ربط Google Classroom.",
+    "connectedScopeWarning": "تم ربط Google Classroom، لكن بأذونات أقل مما يحتاجه Gradix لكل الميزات.",
+    "connectFailed": "تعذّر ربط Google Classroom.",
+    "connectedAs": "متصل باسم",
+    "connectedOk": "متصل ويعمل.",
+    "needsReconnect": "يلزم إعادة الاتصال",
+    "needsReconnectHint": "انتهت صلاحية اتصال Google Classroom الخاص بك أو تم إلغاؤه. أعد الاتصال للاستمرار في استيراد الصفوف ونشر الواجبات وإرسال الدرجات.",
+    "missingScopesTitle": "بعض الأذونات مفقودة",
+    "missingScopesHint": "لن يعمل نشر الواجبات وإرسال الدرجات إلى Google Classroom حتى تعيد الاتصال وتسمح بكل إذن.",
+    "reconnect": "إعادة ربط Google Classroom",
+    "reconnectAnyway": "إعادة الاتصال",
+    "disconnect": "قطع الاتصال",
+    "disconnected": "تم قطع اتصال Google Classroom.",
+    "disconnectFailed": "تعذّر قطع اتصال Google Classroom.",
+    "disconnectTitle": "قطع اتصال Google Classroom؟",
+    "disconnectBody": "لن يتمكن Gradix بعد الآن من استيراد الصفوف أو نشر الواجبات أو إرسال الدرجات لهذا الحساب. الصفوف المستوردة سابقًا تبقى كمجموعات Gradix."
+  }
 }

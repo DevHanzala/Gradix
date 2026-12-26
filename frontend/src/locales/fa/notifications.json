@@ -10,6 +10,9 @@
     "password_changed": "رمز عبور شما تغییر کرد.",
     "enrolled": "شما در {{title}} ثبت‌نام شدید.",
     "published": "{{title}} اکنون در دسترس است.",
-    "results_ready": "نتایج شما در {{title}} آماده است: {{percentage}}."
+    "results_ready": "نتایج شما در {{title}} آماده است: {{percentage}}.",
+    "classroom_reconnect_needed": "اتصال Google Classroom شما باید دوباره برقرار شود.",
+    "classroom_roster_synced": "همگام‌سازی فهرست Google Classroom برای {{groupName}} پایان یافت.",
+    "classroom_grades_synced": "همگام‌سازی نمرات Google Classroom برای {{title}} پایان یافت."
   }
 }

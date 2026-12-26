@@ -34,6 +34,12 @@ export default async function globalSetup() {
     STORAGE_DRIVER: "local",
     STORAGE_LOCAL_DIR: path.join(os.tmpdir(), `gradix-test-storage-${process.pid}`),
     STORAGE_SIGNING_SECRET: "",
+    // Google Classroom: "configured" by default so most tests exercise the real
+    // code path; tests for the disabled state unset these for one `describe`.
+    GOOGLE_CLIENT_ID: "test-client-id.apps.googleusercontent.com",
+    GOOGLE_CLIENT_SECRET: "test-client-secret",
+    GOOGLE_REDIRECT_URI: "http://localhost:5001/api/integrations/google-classroom/callback",
+    TOKEN_ENCRYPTION_KEY: "0".repeat(64),
   });
   globalThis.__stopTestDatabase__ = await startTestDatabase();
 }

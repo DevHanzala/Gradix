@@ -29,3 +29,13 @@ export const aiLimiter = rateLimit({
   keyGenerator: (req) => `user:${req.user?.id ?? "anonymous"}`,
   handler: json429("Too many AI requests. Please wait a few minutes and try again."),
 });
+
+/** Per-user limiter for the Google Classroom integration endpoints. */
+export const classroomLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: isTest ? 1000 : 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  keyGenerator: (req) => `user:${req.user?.id ?? req.ip}`,
+  handler: json429("Too many requests. Please wait a few minutes and try again."),
+});

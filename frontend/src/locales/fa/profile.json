@@ -13,5 +13,28 @@
   "currentPassword": "رمز عبور فعلی",
   "passwordChanged": "رمز عبور تغییر کرد. یک ایمیل تأیید برایتان فرستادیم.",
   "passwordChangeFailed": "تغییر رمز عبور ممکن نشد.",
-  "googleNoPassword": "شما با Google وارد می‌شوید، پس رمز عبور Gradix برای تغییر وجود ندارد."
+  "googleNoPassword": "شما با Google وارد می‌شوید، پس رمز عبور Gradix برای تغییر وجود ندارد.",
+  "classroom": {
+    "title": "Google Classroom",
+    "description": "حساب Google خود را برای درون‌ریزی کلاس‌ها، ارسال تکالیف و بازگرداندن نمرات متصل کنید.",
+    "loadFailed": "اتصال Google Classroom شما بارگذاری نشد.",
+    "notConnected": "هنوز متصل نشده است.",
+    "connect": "اتصال Google Classroom",
+    "connected": "Google Classroom متصل شد.",
+    "connectedScopeWarning": "Google Classroom متصل شد، اما با مجوزهای کمتر از آنچه Gradix برای همه ویژگی‌ها نیاز دارد.",
+    "connectFailed": "اتصال Google Classroom ممکن نشد.",
+    "connectedAs": "متصل به عنوان",
+    "connectedOk": "متصل و در حال کار.",
+    "needsReconnect": "نیاز به اتصال مجدد",
+    "needsReconnectHint": "اتصال Google Classroom شما منقضی یا لغو شده است. برای ادامه درون‌ریزی کلاس‌ها، ارسال تکالیف و فرستادن نمرات دوباره متصل شوید.",
+    "missingScopesTitle": "برخی مجوزها وجود ندارند",
+    "missingScopesHint": "تا زمانی که دوباره متصل نشوید و همه مجوزها را ندهید، ارسال تکالیف و فرستادن نمرات به Google Classroom کار نخواهد کرد.",
+    "reconnect": "اتصال مجدد Google Classroom",
+    "reconnectAnyway": "اتصال مجدد",
+    "disconnect": "قطع اتصال",
+    "disconnected": "اتصال Google Classroom قطع شد.",
+    "disconnectFailed": "قطع اتصال Google Classroom ممکن نشد.",
+    "disconnectTitle": "اتصال Google Classroom قطع شود؟",
+    "disconnectBody": "Gradix دیگر نمی‌تواند برای این حساب کلاس درون‌ریزی کند، تکلیف ارسال کند یا نمره بفرستد. کلاس‌های از پیش درون‌ریزی‌شده به‌صورت گروه‌های Gradix باقی می‌مانند."
+  }
 }

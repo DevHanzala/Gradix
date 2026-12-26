@@ -6,6 +6,7 @@ import { changePasswordSchema } from "../schemas/passwordSchemas.js";
 import { dashboardPathForRole } from "../utils/redirectByRole.js";
 import { validateWith, errorMessage } from "../utils/forms.js";
 import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
+import GoogleClassroomCard from "../components/GoogleClassroomCard.jsx";
 import { Button, Card, CardBody, CardHeader, Input, PageHeader } from "../components/ui";
 
 const EMPTY = { currentPassword: "", newPassword: "", confirmPassword: "" };
@@ -134,6 +135,7 @@ function Profile() {
               {user.provider === "google" ? <p className="text-ink-muted">{t("profile.googleNoPassword")}</p> : <ChangePasswordForm />}
             </CardBody>
           </Card>
+          {user.role === "instructor" && <GoogleClassroomCard />}
         </div>
       </div>
     </>

@@ -7,6 +7,7 @@ import { captchaVerifier } from "../validator/verifyCaptcha.js";
 import { firebaseVerifier } from "../config/firebaseAdmin.js";
 import { embeddingAdapter } from "../helper/embeddingGenerator.js";
 import { linkFetcher } from "../helper/linkIngest.js";
+import { googleClassroomAdapter, SCOPES } from "../services/integrations/googleClassroom/googleApiClient.js";
 
 export { pool };
 
@@ -239,7 +240,94 @@ export const installFakes = () => {
     };
   };
   embeddingAdapter.countTokens = async (text) => fakeTokenCount(text);
+
+  // Fake Google Classroom "server": tests configure fakes.classroom.* before acting.
+  fakes.classroom = {
+    email: "teacher@school.edu",
+    scope: SCOPES.join(" "),
+    exchangeCodeFails: false,
+    refreshTokenFails: false,
+    courses: [],
+    studentsByCourse: {},
+    courseWork: {},
+    submissionsByCourseWork: {},
+    nextCourseWorkId: 1,
+    rateLimitedOnce: false,
+    projectPermissionDenied: false,
+    revoked: [],
+  };
+  googleClassroomAdapter.getAuthUrl = ({ state }) =>
+    `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&include_granted_scopes=true&prompt=consent&scope=${encodeURIComponent(
+      fakes.classroom.scope
+    )}&state=${encodeURIComponent(state)}`;
+  googleClassroomAdapter.exchangeCode = async ({ code }) => {
+    if (fakes.classroom.exchangeCodeFails || code === "bad-code") {
+      const e = new Error("invalid_grant: Malformed auth code.");
+      e.code = "invalid_grant";
+      throw e;
+    }
+    return { access_token: `fake-access-${code}`, refresh_token: `fake-refresh-${code}`, expiry_date: Date.now() + 3600_000, scope: fakes.classroom.scope };
+  };
+  googleClassroomAdapter.refreshAccessToken = async ({ refreshToken }) => {
+    if (fakes.classroom.refreshTokenFails) {
+      const e = new Error("invalid_grant: Token has been expired or revoked.");
+      e.code = "invalid_grant";
+      throw e;
+    }
+    return { access_token: `fake-access-refreshed-${refreshToken}`, expiry_date: Date.now() + 3600_000, scope: fakes.classroom.scope };
+  };
+  googleClassroomAdapter.revokeToken = async ({ token }) => {
+    fakes.classroom.revoked.push(token);
+  };
+  googleClassroomAdapter.getUserInfo = async () => ({ email: fakes.classroom.email, verifiedEmail: true });
+  googleClassroomAdapter.listCourses = async () => fakes.classroom.courses;
+  googleClassroomAdapter.listStudents = async ({ courseId }) => fakes.classroom.studentsByCourse[courseId] || [];
+  googleClassroomAdapter.createCourseWork = async ({ courseId, body }) => {
+    const id = String(fakes.classroom.nextCourseWorkId++);
+    const courseWork = { id, courseId, state: "PUBLISHED", ...body };
+    fakes.classroom.courseWork[id] = courseWork;
+    fakes.classroom.submissionsByCourseWork[id] = [];
+    return courseWork;
+  };
+  googleClassroomAdapter.patchCourseWork = async ({ courseWorkId, body }) => {
+    const existing = fakes.classroom.courseWork[courseWorkId];
+    if (!existing) throw new Error("courseWork not found");
+    Object.assign(existing, body);
+    return existing;
+  };
+  googleClassroomAdapter.listStudentSubmissions = async ({ courseWorkId, userId }) => {
+    const subs = fakes.classroom.submissionsByCourseWork[courseWorkId] || [];
+    return userId ? subs.filter((s) => s.userId === userId) : subs;
+  };
+  googleClassroomAdapter.patchGrade = async ({ courseWorkId, submissionId, body }) => {
+    if (fakes.classroom.projectPermissionDenied) {
+      const e = new Error("ProjectPermissionDenied: coursework was not created by this project.");
+      e.code = 403;
+      throw e;
+    }
+    if (fakes.classroom.rateLimitedOnce) {
+      fakes.classroom.rateLimitedOnce = false;
+      const e = new Error("Quota exceeded for quota metric.");
+      e.code = 429;
+      throw e;
+    }
+    const sub = (fakes.classroom.submissionsByCourseWork[courseWorkId] || []).find((s) => s.id === submissionId);
+    if (!sub) throw new Error("submission not found");
+    Object.assign(sub, body);
+    return sub;
+  };
+  googleClassroomAdapter.returnSubmission = async ({ courseWorkId, submissionId }) => {
+    const sub = (fakes.classroom.submissionsByCourseWork[courseWorkId] || []).find((s) => s.id === submissionId);
+    if (sub) sub.state = "RETURNED";
+  };
+
   return fakes;
+};
+
+/** Add a fake Classroom submission for a student on a courseWork created via the fake adapter. */
+export const addFakeSubmission = (fakes, courseWorkId, { userId, id }) => {
+  fakes.classroom.submissionsByCourseWork[courseWorkId] ??= [];
+  fakes.classroom.submissionsByCourseWork[courseWorkId].push({ id: id || `sub-${userId}-${courseWorkId}`, userId: String(userId), courseWorkId, state: "CREATED" });
 };
 
 /**

@@ -6,7 +6,16 @@ import { AppError } from "../utils/AppError.js";
  * the text in the reader's language. Creating a notification never fails the
  * action that caused it (errors are logged).
  */
-export const NOTIFICATION_TYPES = ["role_changed", "password_changed", "enrolled", "published", "results_ready"];
+export const NOTIFICATION_TYPES = [
+  "role_changed",
+  "password_changed",
+  "enrolled",
+  "published",
+  "results_ready",
+  "classroom_reconnect_needed",
+  "classroom_roster_synced",
+  "classroom_grades_synced",
+];
 const LIST_LIMIT = 30;
 
 export const notify = async (userId, type, data = {}) => {

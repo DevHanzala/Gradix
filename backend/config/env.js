@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 import { hasGeminiKey } from "../services/ai/aiProviders.js";
 import { missingEmailSettings } from "../helper/emailProviders.js";
 import { missingStorageSettings } from "../helper/storage.js";
+import { missingGoogleClassroomSettings } from "../helper/googleClassroomConfig.js";
 
 dotenv.config();
 
@@ -46,6 +47,7 @@ export const validateEnv = (env = process.env, required = REQUIRED_ENV, required
     ...requiredAny.filter(([, check]) => !check(env)).map(([description]) => description),
     ...missingEmailSettings(env),
     ...missingStorageSettings(env),
+    ...missingGoogleClassroomSettings(env),
   ];
   if (missing.length > 0) {
     throw new Error(

@@ -13,7 +13,7 @@ const linkFor = (n, role) => {
   const id = n.data?.assessmentId;
   if (n.type === "results_ready" && id) return `/student/results/${id}`;
   if ((n.type === "enrolled" || n.type === "published") && id && role === "student") return "/student/dashboard";
-  if (n.type === "password_changed" || n.type === "role_changed") return "/profile";
+  if (n.type === "password_changed" || n.type === "role_changed" || n.type === "classroom_reconnect_needed") return "/profile";
   return null;
 };
 

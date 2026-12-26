@@ -17,6 +17,7 @@ import fileRoutes from "./routes/fileRoutes.js";
 import liveRoutes from "./routes/liveRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
 import planRoutes from "./routes/planRoutes.js";
+import googleClassroomRoutes from "./routes/googleClassroomRoutes.js";
 import { signImageUrls } from "./services/questions/questionImages.js";
 import { healthReport } from "./services/health.js";
 import { requestLogger } from "./middleware/requestLogger.js";
@@ -65,6 +66,7 @@ app.use("/api/files", fileRoutes);
 app.use("/api/live", signImageUrls, liveRoutes);
 app.use("/api/feedback", feedbackRoutes);
 app.use("/api/plans", planRoutes);
+app.use("/api/integrations/google-classroom", googleClassroomRoutes);
 
 app.get("/api/health", async (req, res) => {
   const report = await healthReport();
