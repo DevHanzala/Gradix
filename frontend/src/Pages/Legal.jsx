@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-const SECTIONS = { terms: 8, privacy: 9 };
+const SECTIONS = { terms: 8, privacy: 10 };
 
 /** Terms of Service and Privacy Policy (doc = "terms" | "privacy"); text in legal.json. */
 function Legal({ doc }) {

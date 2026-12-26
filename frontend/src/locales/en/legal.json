@@ -73,6 +73,10 @@
       "body": "Passwords are hashed, connections are encrypted, and access is checked on every request."
     },
     "s9": {
+      "title": "Google Classroom (instructors only)",
+      "body": "An instructor may connect their own Google account to import a Classroom roster as a Gradix group, post assessments as Classroom coursework, and send scores back as grades. Gradix only reads the course and roster information needed for this, and only writes coursework and grades it created itself. Google account tokens are stored encrypted and are never shown to anyone, including the instructor; disconnecting removes them immediately. Students are not affected unless their teacher imports their class, in which case Gradix learns their name and school email from Google, the same way it would from manual enrollment."
+    },
+    "s10": {
       "title": "Contact",
       "body": "Questions or requests about your data: use the contact form on the home page."
     }

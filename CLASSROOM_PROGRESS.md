@@ -2,7 +2,7 @@
 
 Branch: `feature/google-classroom`. Resume here after a context reset: read this file first.
 
-## Status: sections 1-5 done, starting section 6
+## Status: sections 1-6 done, starting section 7
 
 ## Architecture decisions
 
@@ -218,6 +218,22 @@ Branch: `feature/google-classroom`. Resume here after a context reset: read this
     instance that never used Classroom shows nothing extra). New `platform.classroom*` i18n keys
     (en/ur/ar/fa).
 
+## What's built so far (section 6)
+
+- Already true by construction from earlier sections, re-verified here: only instructors can connect a
+  Google account or import/post (`authorizeRoles("instructor")` on `/connect`, `/courses*`,
+  `/assessments/:id/post`); admins and super admin get oversight only — they can see and act on a group
+  they're a member of (`requireGroup`) using the *connecting instructor's* stored tokens, but cannot
+  connect one themselves. No student-facing route exists anywhere in `googleClassroomRoutes.js`. No
+  response anywhere serializes `encrypted_refresh_token`/`encrypted_access_token` (checked every
+  `describeConnection`-style projection — they `SELECT` or return only `google_email`, `status`,
+  `lastError`, `connectedAt`, `missingScopes`). `classroomLimiter` (60 req/15 min per user) already covers
+  every authenticated route.
+- `Legal.jsx` / `legal.json` (en/ur/ar/fa/sd): new Privacy Policy section explaining what Classroom reads
+  and writes, that tokens are encrypted and never shown to anyone (including the instructor), that
+  disconnecting removes them immediately, and that a student is only affected if their teacher imports
+  their class (learning their name/school email from Google, same as manual enrollment would).
+
 ## Section checklist
 
 - [x] 1. Connect a teacher's Google account
@@ -225,6 +241,6 @@ Branch: `feature/google-classroom`. Resume here after a context reset: read this
 - [x] 3. Post assessments to Classroom
 - [x] 4. Send grades back
 - [x] 5. UI and notifications
-- [ ] 6. Security and privacy
+- [x] 6. Security and privacy
 - [ ] 7. Tests and docs
 - [ ] Final verification
