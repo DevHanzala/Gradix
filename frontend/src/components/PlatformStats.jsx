@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FaBan, FaCheckCircle, FaClipboardCheck, FaDatabase, FaExclamationTriangle, FaHourglassHalf, FaKey, FaRobot } from "react-icons/fa";
+import { FaBan, FaCheckCircle, FaClipboardCheck, FaDatabase, FaExclamationTriangle, FaGoogle, FaHourglassHalf, FaKey, FaRobot } from "react-icons/fa";
 import { fetchPlatformStatsApi } from "../api/admin.api.js";
 import { errorMessage } from "../utils/forms.js";
-import { formatDateTime, formatNumber } from "../utils/format.js";
+import { formatDateTime, formatNumber, formatPercent } from "../utils/format.js";
 import TokensPerDay from "./insights/TokensPerDay.jsx";
 import { Alert, Badge, Button, Card, CardBody, CardHeader, ResponsiveTable, Select, SkeletonList, StatCard } from "./ui";
 
@@ -109,6 +109,18 @@ function PlatformStats() {
               }
             />
           </div>
+
+          {(data.classroom.connectedTeachers > 0 || data.classroom.linkedCourses > 0) && (
+            <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <StatCard label={t("platform.classroomConnectedTeachers")} value={formatNumber(data.classroom.connectedTeachers)} icon={FaGoogle} />
+              <StatCard label={t("platform.classroomLinkedCourses")} value={formatNumber(data.classroom.linkedCourses)} icon={FaGoogle} />
+              <StatCard
+                label={t("platform.classroomGradeSyncRate")}
+                value={data.classroom.gradeSyncSuccessRate === null ? "–" : formatPercent(data.classroom.gradeSyncSuccessRate * 100, 0)}
+                icon={FaGoogle}
+              />
+            </div>
+          )}
 
           {llm.keys.length > 0 && llm.today.keysAvailable === 0 && (
             <Alert tone="danger" title={t("platform.allKeysUsedTitle")} className="mb-6">

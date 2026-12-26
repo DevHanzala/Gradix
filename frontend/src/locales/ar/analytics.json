@@ -29,5 +29,12 @@
     "copy": "حاول النسخ",
     "paste": "حاول اللصق",
     "context_menu": "نقر بالزر الأيمن"
+  },
+  "classroom": {
+    "title": "مزامنة Google Classroom",
+    "description": "حالة مزامنة الدرجات لكل صف نُشر إليه هذا التقييم.",
+    "loadFailed": "تعذّر تحميل حالة مزامنة Google Classroom.",
+    "syncFailed": "تعذّرت مزامنة الدرجات.",
+    "loadingLog": "جارٍ تحميل حالة المزامنة…"
   }
 }

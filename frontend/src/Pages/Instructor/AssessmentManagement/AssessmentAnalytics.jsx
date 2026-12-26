@@ -8,6 +8,7 @@ import ScoreDistribution from "../../../components/insights/ScoreDistribution.js
 import { errorMessage } from "../../../utils/forms.js";
 import useInstructorAnalyticsStore from "../../../store/useInstructorAssessmentAnalyticsStore";
 import AnswerReview from "../../../components/assessment/AnswerReview.jsx";
+import ClassroomSyncPanel from "../../../components/ClassroomSyncPanel.jsx";
 import { formatDateTime, formatDuration, formatNumber, formatPercent } from "../../../utils/format.js";
 import apiClient from "../../../lib/apiClient.js";
 import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, Modal, PageHeader, PageSpinner, ResponsiveTable, SkeletonList, StatCard } from "../../../components/ui";
@@ -107,6 +108,8 @@ function AssessmentAnalytics() {
           </>
         }
       />
+
+      <ClassroomSyncPanel assessmentId={assessmentId} />
 
       {insightsError && (
         <Alert tone="danger" className="mb-6">

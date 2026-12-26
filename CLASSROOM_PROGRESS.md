@@ -2,7 +2,7 @@
 
 Branch: `feature/google-classroom`. Resume here after a context reset: read this file first.
 
-## Status: sections 1-4 done, starting section 5
+## Status: sections 1-5 done, starting section 6
 
 ## Architecture decisions
 
@@ -199,13 +199,32 @@ Branch: `feature/google-classroom`. Resume here after a context reset: read this
   gradesSyncFailed,viewLog,noLogYet,logStatus.*}` i18n keys (en/ur/ar/fa). The
   `notifications.classroom_grades_synced` message now reports synced/failed counts (en/ur/ar/fa).
 
+## What's built so far (section 5)
+
+- Most of section 5 was already built alongside each feature as it landed (the instructor settings card
+  in section 1, "Import from Classroom" + badges in section 2, "Post to Classroom" in section 3, "Sync
+  grades now" + per-student log in section 4). What was added now:
+  - `NotificationBell.jsx`'s `linkFor` now also routes `classroom_grades_synced` to that assessment's
+    results page (`grades.service.js` now includes `assessmentId` in the notification data) and
+    `classroom_roster_synced` to the groups list.
+  - `ClassroomSyncPanel.jsx` (new): a read-only "Google Classroom sync" card on the assessment results
+    page (`AssessmentAnalytics.jsx`) — per posting, a status-count summary (synced/failed/pending/not in
+    course) and its own "Sync grades now" button. Renders nothing if the feature is disabled or the
+    assessment was never posted. New `analytics.classroom.*` i18n keys (en/ur/ar/fa).
+  - Super Admin dashboard: `getPlatformStatsService` now also returns `classroom: { connectedTeachers,
+    linkedCourses, gradeSyncSuccessRate }` (counts over `google_connections`/`google_course_links`, success
+    rate over `classroom_grade_sync_log`, all-time — not windowed like the LLM stats, since these are small
+    counts). `PlatformStats.jsx` shows them as three more `StatCard`s, only once at least one exists (so an
+    instance that never used Classroom shows nothing extra). New `platform.classroom*` i18n keys
+    (en/ur/ar/fa).
+
 ## Section checklist
 
 - [x] 1. Connect a teacher's Google account
 - [x] 2. Import classes as groups
 - [x] 3. Post assessments to Classroom
 - [x] 4. Send grades back
-- [ ] 5. UI and notifications
+- [x] 5. UI and notifications
 - [ ] 6. Security and privacy
 - [ ] 7. Tests and docs
 - [ ] Final verification

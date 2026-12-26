@@ -14,6 +14,8 @@ const linkFor = (n, role) => {
   if (n.type === "results_ready" && id) return `/student/results/${id}`;
   if ((n.type === "enrolled" || n.type === "published") && id && role === "student") return "/student/dashboard";
   if (n.type === "password_changed" || n.type === "role_changed" || n.type === "classroom_reconnect_needed") return "/profile";
+  if (n.type === "classroom_grades_synced" && id) return `/instructor/assessments/${id}/analytics`;
+  if (n.type === "classroom_roster_synced") return "/instructor/groups";
   return null;
 };
 

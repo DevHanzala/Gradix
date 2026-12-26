@@ -114,7 +114,12 @@ export const syncGradesJob = async ({ courseworkLinkId }, ctx = {}) => {
   if (hadRateLimit && !isLastAttempt) {
     throw new Error("CLASSROOM_RATE_LIMITED_RETRY");
   }
-  await notify(coursework.connected_by, "classroom_grades_synced", { title: coursework.assessment_title, synced, failed });
+  await notify(coursework.connected_by, "classroom_grades_synced", {
+    assessmentId: coursework.assessment_id,
+    title: coursework.assessment_title,
+    synced,
+    failed,
+  });
   return { synced, failed, notInCourse, pending };
 };
 

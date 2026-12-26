@@ -29,5 +29,12 @@
     "copy": "Tried to copy",
     "paste": "Tried to paste",
     "context_menu": "Right-click"
+  },
+  "classroom": {
+    "title": "Google Classroom sync",
+    "description": "Grade sync status for each class this assessment was posted to.",
+    "loadFailed": "Could not load Google Classroom sync status.",
+    "syncFailed": "Could not sync grades.",
+    "loadingLog": "Loading sync status…"
   }
 }

@@ -25,7 +25,7 @@ export const getPlatformStatsService = async ({ days } = {}) => {
   const window = Math.min(365, Math.max(1, Number.parseInt(days, 10) || DEFAULT_DAYS));
   const count = async (sql, params = []) => (await db.query(sql, params)).rows;
 
-  const [users, assessments, attempts, pool, groups, llmByModel, llmByPurpose, llmDaily] = await Promise.all([
+  const [users, assessments, attempts, pool, groups, classroom, llmByModel, llmByPurpose, llmDaily] = await Promise.all([
     count(`SELECT role, count(*)::int AS n FROM users WHERE deleted_at IS NULL GROUP BY role`),
     count(`SELECT status, count(*)::int AS n FROM assessments GROUP BY status`),
     count(
@@ -37,6 +37,13 @@ export const getPlatformStatsService = async ({ days } = {}) => {
     ),
     count(`SELECT count(*) FILTER (WHERE status = 'active')::int AS active, count(DISTINCT assessment_id)::int AS assessments FROM question_pool`),
     count(`SELECT count(*)::int AS n FROM groups`),
+    count(
+      `SELECT
+         (SELECT count(*)::int FROM google_connections WHERE status = 'connected') AS connected_teachers,
+         (SELECT count(*)::int FROM google_course_links) AS linked_courses,
+         (SELECT count(*) FILTER (WHERE status = 'synced')::int FROM classroom_grade_sync_log) AS grades_synced,
+         (SELECT count(*) FILTER (WHERE status = 'failed')::int FROM classroom_grade_sync_log) AS grades_failed`
+    ),
     count(
       `SELECT provider, model, count(*)::int AS calls, count(*) FILTER (WHERE success)::int AS succeeded,
               COALESCE(sum(input_tokens), 0)::bigint AS input_tokens, COALESCE(sum(output_tokens), 0)::bigint AS output_tokens,
@@ -80,6 +87,14 @@ export const getPlatformStatsService = async ({ days } = {}) => {
     attempts: attempts[0],
     pool: pool[0],
     groups: groups[0].n,
+    classroom: {
+      connectedTeachers: classroom[0].connected_teachers,
+      linkedCourses: classroom[0].linked_courses,
+      gradeSyncSuccessRate:
+        classroom[0].grades_synced + classroom[0].grades_failed > 0
+          ? classroom[0].grades_synced / (classroom[0].grades_synced + classroom[0].grades_failed)
+          : null,
+    },
     llm: {
       calls: models.reduce((s, m) => s + m.calls, 0),
       failed: models.reduce((s, m) => s + (m.calls - m.succeeded), 0),
