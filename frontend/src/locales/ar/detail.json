@@ -33,6 +33,17 @@
     "postButton": "النشر إلى Google Classroom",
     "postedToast": "تم النشر إلى Google Classroom.",
     "postFailed": "تعذّر النشر إلى Google Classroom.",
-    "updateFailed": "تعذّر تحديث هذه الإعدادات."
+    "updateFailed": "تعذّر تحديث هذه الإعدادات.",
+    "syncGradesButton": "مزامنة الدرجات الآن",
+    "gradesSyncedToast": "انتهت مزامنة الدرجات.",
+    "gradesSyncFailed": "تعذّرت مزامنة الدرجات.",
+    "viewLog": "سجل المزامنة",
+    "noLogYet": "لم تتم مزامنة أي درجات بعد.",
+    "logStatus": {
+      "synced": "تمت المزامنة",
+      "failed": "فشلت",
+      "pending": "لم تُصحَّح بعد",
+      "not_in_course": "ليس في الصف"
+    }
   }
 }

@@ -12,3 +12,5 @@ export const fetchMyClassroomLinksApi = () => apiClient.get("/integrations/googl
 export const fetchClassroomPostingsApi = (assessmentId) => apiClient.get(`/integrations/google-classroom/assessments/${assessmentId}/postings`);
 export const postAssessmentToClassroomApi = (assessmentId, body) => apiClient.post(`/integrations/google-classroom/assessments/${assessmentId}/post`, body);
 export const updateClassroomPostingApi = (postingId, body) => apiClient.put(`/integrations/google-classroom/postings/${postingId}`, body);
+export const syncClassroomGradesApi = (postingId) => apiClient.post(`/integrations/google-classroom/postings/${postingId}/sync-grades`);
+export const fetchClassroomGradeLogApi = (postingId) => apiClient.get(`/integrations/google-classroom/postings/${postingId}/grade-log`);

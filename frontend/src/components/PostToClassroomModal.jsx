@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { FaChalkboardTeacher } from "react-icons/fa";
+import { FaChalkboardTeacher, FaChevronDown, FaChevronUp, FaSyncAlt } from "react-icons/fa";
 import {
+  fetchClassroomGradeLogApi,
   fetchClassroomPostingsApi,
   fetchMyClassroomLinksApi,
   postAssessmentToClassroomApi,
+  syncClassroomGradesApi,
   updateClassroomPostingApi,
 } from "../api/classroom.api.js";
 import { errorMessage } from "../utils/forms.js";
 import { formatDateTime, formatNumber } from "../utils/format.js";
-import { Alert, Button, Checkbox, EmptyState, Modal, Select, SkeletonList } from "./ui";
+import { Alert, Badge, Button, Checkbox, EmptyState, Modal, Select, SkeletonList } from "./ui";
+
+const LOG_TONE = { synced: "success", failed: "danger", pending: "warning", not_in_course: "neutral" };
 
 /** Picks linked classes to post an assessment to, and manages existing postings' sync settings. */
 function PostToClassroomModal({ isOpen, onClose, assessmentId }) {
@@ -23,6 +27,9 @@ function PostToClassroomModal({ isOpen, onClose, assessmentId }) {
   const [gradeBasis, setGradeBasis] = useState("adjusted");
   const [gradeMode, setGradeMode] = useState("draft");
   const [posting, setPosting] = useState(false);
+  const [openLog, setOpenLog] = useState(null);
+  const [logs, setLogs] = useState({});
+  const [syncingId, setSyncingId] = useState(null);
 
   const load = () => {
     setError(null);
@@ -65,6 +72,31 @@ function PostToClassroomModal({ isOpen, onClose, assessmentId }) {
       load();
     } catch (e) {
       toast.error(errorMessage(e, t("detail.classroom.updateFailed")));
+    }
+  };
+
+  const loadLog = (postingId) => fetchClassroomGradeLogApi(postingId).then((res) => setLogs((l) => ({ ...l, [postingId]: res.data.data })));
+
+  const toggleLog = (postingId) => {
+    if (openLog === postingId) {
+      setOpenLog(null);
+      return;
+    }
+    setOpenLog(postingId);
+    if (!logs[postingId]) loadLog(postingId);
+  };
+
+  const syncGrades = async (postingId) => {
+    setSyncingId(postingId);
+    try {
+      await syncClassroomGradesApi(postingId);
+      toast.success(t("detail.classroom.gradesSyncedToast"));
+      setOpenLog(postingId);
+      await loadLog(postingId);
+    } catch (e) {
+      toast.error(errorMessage(e, t("detail.classroom.gradesSyncFailed")));
+    } finally {
+      setSyncingId(null);
     }
   };
 
@@ -119,6 +151,42 @@ function PostToClassroomModal({ isOpen, onClose, assessmentId }) {
                         ]}
                       />
                     </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <Button variant="secondary" icon={FaSyncAlt} loading={syncingId === p.id} onClick={() => syncGrades(p.id)}>
+                        {t("detail.classroom.syncGradesButton")}
+                      </Button>
+                      <button
+                        type="button"
+                        className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary-700 hover:underline"
+                        onClick={() => toggleLog(p.id)}
+                      >
+                        {openLog === p.id ? <FaChevronUp aria-hidden="true" /> : <FaChevronDown aria-hidden="true" />}
+                        {t("detail.classroom.viewLog")}
+                      </button>
+                    </div>
+                    {openLog === p.id && (
+                      <div className="mt-3 border-t border-line pt-3">
+                        {!logs[p.id] ? (
+                          <SkeletonList rows={2} />
+                        ) : logs[p.id].length === 0 ? (
+                          <p className="text-sm text-ink-subtle">{t("detail.classroom.noLogYet")}</p>
+                        ) : (
+                          <ul className="space-y-2">
+                            {logs[p.id].map((row) => (
+                              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                <span className="text-ink">
+                                  {row.student_name} <span className="text-ink-subtle">({row.student_email})</span>
+                                </span>
+                                <span className="flex items-center gap-2">
+                                  {row.reason && <span className="text-ink-subtle">{row.reason}</span>}
+                                  <Badge tone={LOG_TONE[row.status]}>{t(`detail.classroom.logStatus.${row.status}`)}</Badge>
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

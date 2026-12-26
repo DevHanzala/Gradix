@@ -20,6 +20,7 @@ import {
   listClassroomPostingsService,
   updateCourseworkSettingsService,
 } from "../services/integrations/googleClassroom/coursework.service.js";
+import { triggerGradeSyncService, getGradeSyncLogService } from "../services/integrations/googleClassroom/grades.service.js";
 
 const router = express.Router();
 const handle = (fn, status = 200) => async (req, res, next) => {
@@ -65,5 +66,9 @@ router.post("/links/:linkId/sync", staff, handle((req) => syncRosterService(req.
 router.get("/assessments/:assessmentId/postings", staff, handle((req) => listClassroomPostingsService(req.params.assessmentId, req.user)));
 router.post("/assessments/:assessmentId/post", staff, handle((req) => postToClassroomService(req.user, req.params.assessmentId, req.body)));
 router.put("/postings/:courseworkLinkId", staff, handle((req) => updateCourseworkSettingsService(req.user, req.params.courseworkLinkId, req.body)));
+
+// Grade sync: queue a (re)sync and inspect the per-student log of the last run.
+router.post("/postings/:courseworkLinkId/sync-grades", staff, handle((req) => triggerGradeSyncService(req.user, req.params.courseworkLinkId)));
+router.get("/postings/:courseworkLinkId/grade-log", staff, handle((req) => getGradeSyncLogService(req.user, req.params.courseworkLinkId)));
 
 export default router;

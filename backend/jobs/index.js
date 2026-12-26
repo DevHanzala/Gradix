@@ -4,6 +4,7 @@ import "./definitions/maintenance.js";
 import "./definitions/resources.js";
 import "./definitions/objectives.js";
 import "./definitions/pool.js";
+import "./definitions/googleClassroom.js";
 
 export { enqueue, queueAdapter, getBoss, stopBoss } from "./queue.js";
 export { defineJob, listJobDefinitions } from "./registry.js";

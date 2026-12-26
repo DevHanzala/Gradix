@@ -33,6 +33,17 @@
     "postButton": "Post to Google Classroom",
     "postedToast": "Posted to Google Classroom.",
     "postFailed": "Could not post to Google Classroom.",
-    "updateFailed": "Could not update these settings."
+    "updateFailed": "Could not update these settings.",
+    "syncGradesButton": "Sync grades now",
+    "gradesSyncedToast": "Grade sync finished.",
+    "gradesSyncFailed": "Could not sync grades.",
+    "viewLog": "Sync log",
+    "noLogYet": "No grades have been synced yet.",
+    "logStatus": {
+      "synced": "Synced",
+      "failed": "Failed",
+      "pending": "Not scored yet",
+      "not_in_course": "Not in course"
+    }
   }
 }

@@ -147,6 +147,23 @@ export const updateCourseworkLink = async (id, fields = {}) => {
   return rows[0] || null;
 };
 
+export const getCourseworkLinkContext = async (id) => {
+  const { rows } = await db.query(
+    `SELECT ccl.*, gcl.group_id, gcl.google_course_id, gcl.connected_by, a.title AS assessment_title
+     FROM classroom_coursework_links ccl
+     JOIN google_course_links gcl ON gcl.id = ccl.course_link_id
+     JOIN assessments a ON a.id = ccl.assessment_id
+     WHERE ccl.id = $1`,
+    [id]
+  );
+  return rows[0] || null;
+};
+
+export const listAutomaticCourseworkLinksForAssessment = async (assessmentId) => {
+  const { rows } = await db.query(`SELECT id FROM classroom_coursework_links WHERE assessment_id = $1 AND sync_mode = 'automatic'`, [assessmentId]);
+  return rows;
+};
+
 export const listCourseworkLinksForAssessment = async (assessmentId) => {
   const { rows } = await db.query(
     `SELECT ccl.*, gcl.course_name, gcl.section, gcl.group_id, g.name AS group_name

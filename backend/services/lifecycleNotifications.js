@@ -39,6 +39,9 @@ export const notifyResultsReady = async (attempt) => {
     const percentage = Number(attempt.raw_percentage ?? 0);
     await notify(s.id, "results_ready", { assessmentId: attempt.assessment_id, title: s.title, percentage });
     sendResultsReadyEmail(s, s.title, percentage, attempt.assessment_id);
+    // Optional integration: queue a grade sync for any Classroom posting of this assessment set to "automatic".
+    const { queueAutomaticGradeSync } = await import("./integrations/googleClassroom/grades.service.js");
+    await queueAutomaticGradeSync(attempt.assessment_id);
   } catch (error) {
     console.error(`[notify] results ${attempt.id}: ${error.message}`);
   }
