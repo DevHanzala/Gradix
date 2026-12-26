@@ -37,6 +37,7 @@ This is an npm workspaces monorepo: run the commands below from this folder (the
 | [USER_MANUAL.md](USER_MANUAL.md) | Every feature, role by role |
 | [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | A 10-minute demo, with `npm run seed:demo` |
 | [TRACEABILITY.md](TRACEABILITY.md) | SRS requirements → code → tests → status |
+| [GOOGLE_CLASSROOM.md](GOOGLE_CLASSROOM.md) | Setting up the optional Google Classroom integration |
 | `docs/quickstart/` | One-page guides for instructors and students (English, Urdu) |
 | `PHASE3_REPORT.md`, `FINAL_STATUS.md` | What Phase 3 delivered, measurements, open issues |
 

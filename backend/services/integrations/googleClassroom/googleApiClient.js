@@ -26,7 +26,7 @@ const classroomClient = (accessToken) => {
 };
 
 /** Every page of a Google list endpoint, concatenated. */
-const listAll = async (call, key) => {
+export const listAll = async (call, key) => {
   const items = [];
   let pageToken;
   do {

@@ -7,7 +7,17 @@ import { captchaVerifier } from "../validator/verifyCaptcha.js";
 import { firebaseVerifier } from "../config/firebaseAdmin.js";
 import { embeddingAdapter } from "../helper/embeddingGenerator.js";
 import { linkFetcher } from "../helper/linkIngest.js";
-import { googleClassroomAdapter, SCOPES } from "../services/integrations/googleClassroom/googleApiClient.js";
+import { googleClassroomAdapter, SCOPES, listAll } from "../services/integrations/googleClassroom/googleApiClient.js";
+
+/** Serves a fake in-memory list through the real pagination helper, `fakes.classroom.pageSize` items at a time. */
+const paged = (fakes, items) =>
+  listAll((pageToken) => {
+    const size = fakes.classroom.pageSize || 1000;
+    const start = pageToken ? Number(pageToken) : 0;
+    const page = items.slice(start, start + size);
+    const nextPageToken = start + size < items.length ? String(start + size) : undefined;
+    return Promise.resolve({ data: { items: page, nextPageToken } });
+  }, "items");
 
 export { pool };
 
@@ -249,6 +259,7 @@ export const installFakes = () => {
     refreshTokenFails: false,
     courses: [],
     studentsByCourse: {},
+    pageSize: null, // set small to exercise real multi-page pagination (listAll)
     courseWork: {},
     submissionsByCourseWork: {},
     nextCourseWorkId: 1,
@@ -280,8 +291,8 @@ export const installFakes = () => {
     fakes.classroom.revoked.push(token);
   };
   googleClassroomAdapter.getUserInfo = async () => ({ email: fakes.classroom.email, verifiedEmail: true });
-  googleClassroomAdapter.listCourses = async () => fakes.classroom.courses;
-  googleClassroomAdapter.listStudents = async ({ courseId }) => fakes.classroom.studentsByCourse[courseId] || [];
+  googleClassroomAdapter.listCourses = async () => paged(fakes, fakes.classroom.courses);
+  googleClassroomAdapter.listStudents = async ({ courseId }) => paged(fakes, fakes.classroom.studentsByCourse[courseId] || []);
   googleClassroomAdapter.createCourseWork = async ({ courseId, body }) => {
     const id = String(fakes.classroom.nextCourseWorkId++);
     const courseWork = { id, courseId, state: "PUBLISHED", ...body };

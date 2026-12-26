@@ -2,7 +2,7 @@
 
 Branch: `feature/google-classroom`. Resume here after a context reset: read this file first.
 
-## Status: sections 1-6 done, starting section 7
+## Status: sections 1-7 done, moving to final verification
 
 ## Architecture decisions
 
@@ -234,6 +234,28 @@ Branch: `feature/google-classroom`. Resume here after a context reset: read this
   disconnecting removes them immediately, and that a student is only affected if their teacher imports
   their class (learning their name/school email from Google, same as manual enrollment would).
 
+## What's built so far (section 7)
+
+- `googleApiClient.js`'s `listAll` pagination helper is now exported, and `tests/helpers.js`'s fake
+  `listCourses`/`listStudents` run every list through it (`fakes.classroom.pageSize`, default one big
+  page) instead of returning a flat array directly — so every existing Classroom test already exercises
+  the real pagination code path, and a new test in `googleClassroomRoster.test.js` sets `pageSize = 1` to
+  prove a 3-student roster split across 3 pages still imports in full with no duplicates.
+- `GOOGLE_CLASSROOM.md` (new): a from-scratch setup guide — Google Cloud project, enabling the Classroom
+  API, the OAuth consent screen and its six scopes, test users, creating the OAuth client (redirect URI
+  must match `GOOGLE_REDIRECT_URI` exactly — unchanged from the brief), the env vars and generating
+  `TOKEN_ENCRYPTION_KEY`, the **7-day refresh-token limit while the consent screen is in Testing** (a
+  Google limit, not a bug — reconnecting is the fix until the app is verified), what app verification for
+  production needs, and a troubleshooting list.
+- `USER_MANUAL.md`: new "3.11 Google Classroom" instructor section (connect, import, sync roster, post,
+  grade settings, sync grades, disconnect); a line under Admins (syncing a roster without your own
+  connection) and Super Admin (the new platform stats).
+- `DEMO_SCRIPT.md`: an optional, untimed appendix (it needs a pre-connected real Google account, so it's
+  deliberately not in the 10-minute timed table) showing import → post → sync grades.
+- Test coverage across 4 Classroom-specific test files (41 tests): OAuth/connection (12), roster
+  import/sync incl. pagination (10), coursework posting (7), grade sync (12) — all mocked, no real
+  network, plus the pre-existing full suite stays green throughout.
+
 ## Section checklist
 
 - [x] 1. Connect a teacher's Google account
@@ -242,5 +264,5 @@ Branch: `feature/google-classroom`. Resume here after a context reset: read this
 - [x] 4. Send grades back
 - [x] 5. UI and notifications
 - [x] 6. Security and privacy
-- [ ] 7. Tests and docs
+- [x] 7. Tests and docs
 - [ ] Final verification

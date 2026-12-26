@@ -149,7 +149,21 @@ to CSV or Excel.
 teacher, subject, date, time, notes, printed exactly as typed) and font sizes. A combined answer key closes the
 document. Fill-in-the-blank gaps print as lines, matching as two columns, images are included.
 
-### 3.11 Live sessions
+### 3.11 Google Classroom
+If your Super Admin has enabled it, **Profile > Google Classroom > Connect** links your Google account
+(separate from signing in to Gradix). On **Groups**, **Import from Google Classroom** picks one of your
+active Classroom courses and creates a matching Gradix group, matching students by their school email
+(a student with no Gradix account is invited by email). **Sync roster** on that group re-reads the
+Classroom roster and adds or removes members to match it — a removed student keeps their past results.
+On a published assessment, **Post to Google Classroom** creates it as coursework on one or more of your
+imported classes, with a due date from the assessment's exam window; posting again (after editing the
+title or window) updates the same coursework instead of duplicating it. Each posting has its own grade
+settings (manual or automatic sync, difficulty-adjusted or raw score, draft or assigned-and-returned
+grade) and a **Sync grades now** button with a per-student log, also shown on the assessment's results
+page. Disconnecting (**Profile > Google Classroom > Disconnect**) removes your stored Google tokens
+immediately; nothing already posted to Classroom is deleted there.
+
+### 3.12 Live sessions
 1. **Live sessions > New live session**: questions from an assessment's bank (same for everyone, or different for each
    student) or a quick AI set on a topic; language; number of questions; seconds per question; teacher-paced or
    student-paced (with a time limit); settings: game mode, leaderboard, sounds, anonymous names, teams (2-6).
@@ -167,13 +181,16 @@ document. Fill-in-the-blank gaps print as lines, matching as two columns, images
 ## 4. Admins
 * **Users**: the members of your groups; change a member's role between student and instructor.
 * **Groups**: see your groups and their members. Only the Super Admin creates groups and changes membership.
+* If a group was imported from Google Classroom, you can trigger **Sync roster** on it without connecting
+  your own Google account — Gradix uses the connection of the instructor who imported it.
 
 ## 5. Super Admin
 * **Users**: every account; change any role; delete accounts (personal data removed, results kept anonymously; the
   user is emailed).
 * **Groups**: create groups, add members, assign group admins.
 * **Platform stats and AI usage**: users by role, assessments, attempts; AI requests and tokens today per key, against
-  the free limits, with each key's status and reset time; tokens per day.
+  the free limits, with each key's status and reset time; tokens per day; if Google Classroom is in use,
+  connected teachers, linked courses and the grade-sync success rate.
 * **Plans and usage**: assign Free, Pro or Institution to an instructor or a whole group (a user gets the better of the
   two) and see each instructor's usage.
 * **Feedback and messages**: in-app feedback and contact-form messages; mark them read or done.

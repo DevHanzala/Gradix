@@ -40,6 +40,20 @@ student**, **adaptive difficulty**, a full **Urdu right-to-left** experience, **
 | 9:15 | Finish: podium | "Results are saved for analytics and CSV export." |
 | 9:30 | Wrap up | "Unique questions, adaptive difficulty, Urdu RTL, integrity, print and live, in one free-to-run app." |
 
+## Optional: Google Classroom (only if your Google Cloud project is set up — see GOOGLE_CLASSROOM.md)
+
+Not part of the timed 10 minutes above (it needs a real Google teacher account signed in beforehand), but
+if there is time and the audience is instructors:
+1. **Profile > Google Classroom**: already connected (do this before the demo, not live — the Google
+   consent screen is not part of the pitch).
+2. **Groups > Import from Google Classroom**: pick a real course; the group and its roster appear.
+3. On the demo assessment: **Post to Google Classroom** > the imported class. Open Classroom in another
+   tab to show the coursework and due date appeared there.
+4. After a student submits (or using a result already in the demo data): **Sync grades now** on the
+   results page; show the grade appear in Classroom's gradebook.
+"This is opt-in — nothing about Classroom shows up anywhere in Gradix unless a teacher connects their
+own Google account first."
+
 ## If something goes wrong
 
 * **"Waking up the server…"** stays more than 2 minutes: reload; check the Render logs.

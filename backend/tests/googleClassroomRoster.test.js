@@ -160,4 +160,24 @@ describe("Google Classroom: import classes as groups", () => {
     expect(res.status).toBe(409);
     expect(res.body.code).toBe("CLASSROOM_GROUP_NAME_CONFLICT");
   });
+
+  test("a roster spread over several Google Classroom pages is still imported in full, with no duplicates", async () => {
+    fakes.classroom.pageSize = 1; // force listStudents to return one student per page
+    fakes.classroom.courses = [course(1)];
+    fakes.classroom.studentsByCourse["1"] = [
+      student("amy@school.edu", "Amy"),
+      student("ben@school.edu", "Ben"),
+      student("cam@school.edu", "Cam"),
+    ];
+
+    const imported = await request(app).post("/api/integrations/google-classroom/courses/1/import").set(A(instructor));
+    expect(imported.status).toBe(201);
+    expect(imported.body.data.roster).toMatchObject({ invited: 3, added: 3 });
+
+    const { rows: members } = await pool.query(
+      `SELECT u.email FROM group_memberships gm JOIN users u ON u.id = gm.user_id WHERE gm.group_id = $1 ORDER BY u.email`,
+      [imported.body.data.groupId]
+    );
+    expect(members.map((m) => m.email)).toEqual(["amy@school.edu", "ben@school.edu", "cam@school.edu", instructor.email].sort());
+  });
 });
