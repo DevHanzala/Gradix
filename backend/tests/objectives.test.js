@@ -7,6 +7,7 @@ import { buildBlueprint, apportion, difficultyLevels, spread } from "../services
 import { validateQuestion, stemHash } from "../services/questions/validation.js";
 import { searchAssessmentChunks } from "../services/rag/retrieval.js";
 import { rechunkResourceJob } from "../jobs/definitions/resources.js";
+import { extractObjectivesJob } from "../services/objectives.service.js";
 import { queueAdapter } from "../jobs/queue.js";
 import { pool, resetDatabase, createUser, auth, installFakes, enroll, fakeEmbedding, fakeTokenCount, playThrough } from "./helpers.js";
 
@@ -242,6 +243,25 @@ describe("objective extraction", () => {
     expect(view.body.data.objectives[0].source_chunk_ids).toEqual([]);
   });
 
+  test("extraction reports progress for the instructor-facing UI, then clears it once ready", async () => {
+    queueAdapter.mode = "record"; // create() must not run the job itself; we drive it below.
+    const id = (await create()).body.data.id;
+    const base = fakes.ai.objective_extraction;
+    let progressDuringGeneration;
+    fakes.ai.objective_extraction = async (prompt, options) => {
+      progressDuringGeneration = (await pool.query("SELECT objectives_progress FROM assessments WHERE id = $1", [id])).rows[0].objectives_progress;
+      return base(prompt, options);
+    };
+
+    await extractObjectivesJob({ assessmentId: id, enqueuedAt: Date.now() });
+
+    expect(progressDuringGeneration).toMatchObject({ stage: "generating" });
+    expect(progressDuringGeneration.chunks).toBeGreaterThan(0);
+    const after = await getObjectives(id);
+    expect(after.body.data.objectivesState).toBe("ready");
+    expect(after.body.data.objectivesProgress).toBeNull();
+  });
+
   test("changing only question blocks keeps objectives; changing the prompt re-extracts", async () => {
     const res = await create();
     const id = res.body.data.id;
@@ -348,7 +368,9 @@ describe("objectives API", () => {
     const res = await request(app).post(`/api/assessments/${id}/objectives/regenerate`).set("Authorization", auth(instructor));
     expect(res.status).toBe(202);
     expect(res.body.data.objectivesState).toBe("extracting");
-    expect(queueAdapter.recorded).toEqual([{ name: "objectives.extract", data: { assessmentId: id }, singletonKey: `assessment-${id}` }]);
+    expect(queueAdapter.recorded).toEqual([
+      { name: "objectives.extract", data: { assessmentId: id, enqueuedAt: expect.any(Number) }, singletonKey: `assessment-${id}` },
+    ]);
   });
 });
 

@@ -2,7 +2,7 @@
 
 Branch: `fix/session-and-objectives`. Resume here after a context reset: read this file first.
 
-## Status: Part 1 done and committed. Part 2 not started.
+## Status: Part 1 and Part 2 done and committed. See FIX_REPORT.md for the full writeup.
 
 ## Part 1 — session expiry: what's built
 
@@ -49,16 +49,26 @@ Branch: `fix/session-and-objectives`. Resume here after a context reset: read th
 - Checks after Part 1: `npm run lint`, `npm run i18n:check`, `npm run build`, `npm test` (full suite)
   all pass — 386 passed, 1 pre-existing skip, 0 failed.
 
-## Part 2 — slow objective extraction: not started yet
+## Part 2 — slow objective extraction: done
 
-Next: read the extraction pipeline (`services/rag/`, `services/learning/`, the objective-extraction
-job) end to end, add per-stage timing logs, run it against a 5-page and a 50-page PDF, then fix the
-biggest costs (batch embeddings, sample-based extraction for large documents, skip embedding for
-prompt-only assessments, worker picks up jobs immediately). Report before/after timings. Frontend:
-replace the single spinner on the objectives page with real stage-by-stage progress text, translated.
+Timing logs on every stage (`helper/timing.js`). Biggest real cost: a large document's upload request
+embedded *every* chunk before returning — now it embeds a 48-chunk representative sample synchronously
+and finishes the rest in the background (`resources.embed-remaining`); retrieval only ever looks at
+embedded chunks. Also fixed: pg-boss's instant job dispatch silently degrades to a ~2s poll behind a
+transaction-mode pooler (`.env`'s `PGHOST` is a Neon `-pooler` host) — added `PGBOSS_PGHOST` etc. so the
+job queue's own connection can use the direct endpoint instead. Also fixed: the local embedding model's
+one-time load cost (measured ~2.7s) now warms up in the background right after the server starts
+listening, instead of landing on whichever upload happens to be first. Embedding batching, and skipping
+embedding for prompt-only assessments, were both already correct on inspection — no change needed.
+Frontend: the objectives page's single spinner is now three real stages ("Reading…" /
+"Analysing N passages…" / "Writing the objectives…"), translated. Full numbers and file list in
+`FIX_REPORT.md`.
 
 ## Open issues / decisions to revisit if this is picked up again
 
-- None yet for Part 2 (not started). For Part 1: access-token TTL of 15 minutes and refresh TTL of
-  30 days are reasonable defaults, not requirements from the brief; revisit if product wants a
-  "remember me" style longer/shorter session.
+- Part 1: access-token TTL of 15 minutes and refresh TTL of 30 days are reasonable defaults, not
+  requirements from the brief; revisit if product wants a "remember me" style longer/shorter session.
+- Part 2: `EMBED_SAMPLE_LIMIT = 48` is a judgement call, not a requirement. `PGBOSS_PGHOST` must
+  actually be set in the real deployment (Neon's direct, non-pooled connection string) to take effect —
+  it could not be verified against the real database in this session, only reasoned from Neon/PgBouncer's
+  documented LISTEN/NOTIFY limitation and an isolated local probe that reproduced the same ~2s fallback.

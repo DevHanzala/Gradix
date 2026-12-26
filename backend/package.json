@@ -19,7 +19,8 @@
     "storage:migrate": "node scripts/migrateStorage.js",
     "backup": "node scripts/backup.js",
     "restore": "node scripts/restore.js",
-    "seed:demo": "node scripts/seedDemo.js"
+    "seed:demo": "node scripts/seedDemo.js",
+    "benchmark:extraction": "node scripts/benchmarkExtraction.js"
   },
   "keywords": [
     "education",

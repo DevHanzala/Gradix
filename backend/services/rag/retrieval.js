@@ -7,12 +7,16 @@ import { embedQuery, toPgVector } from "../../helper/embeddingGenerator.js";
  * candidates, so one instructor's material never leaks into another's exam.
  */
 
-/** Number of chunks linked to an assessment. */
+/**
+ * Number of EMBEDDED chunks linked to an assessment. A large resource's upload only
+ * embeds a representative sample up front (the rest finish in the background, see
+ * helper/resourceIngest.js); an unembedded chunk is not yet a retrieval candidate.
+ */
 export const countAssessmentChunks = async (assessmentId, client = db) => {
   const { rows } = await client.query(
     `SELECT count(*)::int AS n
      FROM assessment_resources ar JOIN resource_chunks rc ON rc.resource_id = ar.resource_id
-     WHERE ar.assessment_id = $1`,
+     WHERE ar.assessment_id = $1 AND rc.embedding IS NOT NULL`,
     [assessmentId]
   );
   return rows[0].n;
@@ -27,7 +31,7 @@ export const searchAssessmentChunks = async (assessmentId, queryText, k = 5, cli
      FROM assessment_resources ar
      JOIN resource_chunks rc ON rc.resource_id = ar.resource_id
      JOIN resources r ON r.id = rc.resource_id
-     WHERE ar.assessment_id = $1
+     WHERE ar.assessment_id = $1 AND rc.embedding IS NOT NULL
      ORDER BY rc.embedding <=> $2::vector
      LIMIT $3`,
     [assessmentId, vector, k]

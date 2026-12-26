@@ -308,7 +308,7 @@ export const createResourceChunkQuery = async (chunkData, client = db) => {
     RETURNING id, resource_id, chunk_index, token_count
   `;
 
-  const values = [resourceId, chunkText, toPgVector(embedding), chunkIndex, tokenCount, embeddingModel];
+  const values = [resourceId, chunkText, embedding ? toPgVector(embedding) : null, chunkIndex, tokenCount, embeddingModel];
   const { rows } = await client.query(query, values);
   return rows[0];
 };

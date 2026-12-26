@@ -7,6 +7,13 @@
   "regenerateFailed": "Could not start regeneration.",
   "extractingTitle": "Reading your material…",
   "extractingBody": "Objectives are being extracted from the uploaded material. This page updates by itself.",
+  "progress": {
+    "analysingTitle": "Analysing your material…",
+    "analysingBody": "Looking through {{count}} passages to find what this material teaches.",
+    "analysingBodyPrompt": "Thinking about your assessment prompt.",
+    "writingTitle": "Writing the objectives…",
+    "writingBody": "The objectives are being written from what was found. This page updates by itself."
+  },
   "failedTitle": "Objectives could not be generated",
   "failedBody": "Add objectives manually, or try regenerating them.",
   "lockedTitle": "Locked",

@@ -40,7 +40,7 @@ export const deleteAllObjectivesQuery = async (assessmentId, client = db) => {
 
 export const findAssessmentLifecycleQuery = async (assessmentId, client = db, { forUpdate = false } = {}) => {
   const { rows } = await client.query(
-    `SELECT id, title, prompt, instructor_id, is_executed, status, objectives_state, objectives_error, blueprint, updated_at
+    `SELECT id, title, prompt, instructor_id, is_executed, status, objectives_state, objectives_error, objectives_progress, blueprint, updated_at
      FROM assessments WHERE id = $1 ${forUpdate ? "FOR UPDATE" : ""}`,
     [assessmentId]
   );
@@ -50,10 +50,15 @@ export const findAssessmentLifecycleQuery = async (assessmentId, client = db, { 
 export const setObjectivesStateQuery = async (assessmentId, { state, error = null, status }, client = db) => {
   await client.query(
     `UPDATE assessments
-     SET objectives_state = $2, objectives_error = $3, status = COALESCE($4, status), updated_at = NOW()
+     SET objectives_state = $2, objectives_error = $3, objectives_progress = NULL, status = COALESCE($4, status), updated_at = NOW()
      WHERE id = $1`,
     [assessmentId, state, error, status || null]
   );
+};
+
+/** Fine-grained status while extracting, for the instructor progress UI. */
+export const setObjectivesProgressQuery = async (assessmentId, progress, client = db) => {
+  await client.query(`UPDATE assessments SET objectives_progress = $2 WHERE id = $1`, [assessmentId, JSON.stringify(progress)]);
 };
 
 export const saveBlueprintQuery = async (assessmentId, blueprint, client = db) => {

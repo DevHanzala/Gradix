@@ -10,7 +10,7 @@ import {
 } from "../models/resourceModel.js";
 import { requireAssessmentAccess } from "./assessmentAccess.js";
 import { AppError } from "../utils/AppError.js";
-import { prepareUploadedFile, insertPreparedResource, decodeFilename, prepareLink } from "../helper/resourceIngest.js";
+import { prepareUploadedFile, insertPreparedResource, decodeFilename, prepareLink, queueRemainingEmbedding } from "../helper/resourceIngest.js";
 import db, { withTransaction } from "../DB/db.js";
 import { storage } from "../helper/storage.js";
 import { assertWithinPlan } from "./plans.service.js";
@@ -55,6 +55,7 @@ export const uploadResourceService = async (data, userId, files) => {
         name: uploadedFiles.length === 1 ? name : undefined,
       })
     );
+    await queueRemainingEmbedding(resource, prepared);
     uploadedResources.push(resource);
   }
 
@@ -62,6 +63,7 @@ export const uploadResourceService = async (data, userId, files) => {
     // The page or video transcript is read and indexed like a file.
     const prepared = await prepareLink(url);
     const resource = await withTransaction((client) => insertPreparedResource(client, prepared, { userId, visibility, name }));
+    await queueRemainingEmbedding(resource, prepared);
     uploadedResources.push(resource);
   }
 

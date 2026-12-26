@@ -1,7 +1,7 @@
 import { getAssessmentsByInstructor, getAssessmentById, getEnrolledStudents, generateAssessmentQuestions } from "../models/assessmentModel.js";
 import { findUserByEmail, getUserById } from "../models/userModel.js";
 import { sendAssessmentEnrollmentEmail } from "../helper/emailService.js";
-import { prepareUploadedFiles, insertPreparedResource, prepareLink } from "../helper/resourceIngest.js";
+import { prepareUploadedFiles, insertPreparedResource, prepareLink, queueRemainingEmbedding } from "../helper/resourceIngest.js";
 import db, { withTransaction } from "../DB/db.js";
 import { notify } from "./notification.service.js";
 import { groupStudentsForEnrollment } from "./group.service.js";
@@ -74,6 +74,7 @@ export const createAssessmentService = async (body, user, files = []) => {
   const linkSources = await prepareLinks(links);
 
   const examSettings = normalizeExamSettings(body.exam_settings);
+  const newResources = [];
   const created = await withTransaction(async (client) => {
     const assessment = await assessmentRepo.createAssessmentQuery(
       {
@@ -99,13 +100,15 @@ export const createAssessmentService = async (body, user, files = []) => {
     for (const source of [...prepared, ...linkSources.prepared]) {
       const resource = await insertPreparedResource(client, source, { userId: user.id });
       await assessmentRepo.linkResourceToAssessmentQuery(assessment.id, resource.id, client);
+      newResources.push({ resource, source });
     }
 
     return assessment;
   });
 
-  // After commit: objectives are extracted in the background.
+  // After commit: objectives are extracted, and any large resource finishes embedding, in the background.
   await requestObjectiveExtraction(created.id);
+  for (const { resource, source } of newResources) await queueRemainingEmbedding(resource, source);
   const lifecycle = await findAssessmentLifecycleQuery(created.id);
   return { ...created, status: lifecycle.status, objectives_state: lifecycle.objectives_state, skippedLinks: linkSources.skipped };
 };
@@ -181,6 +184,7 @@ export const updateAssessmentService = async (assessmentId, body, user, files = 
     prepared.length > 0 ||
     [...resourceIds].sort((a, b) => a - b).join(",") !== previousResourceIds.join(",");
 
+  const newResources = [];
   const result = await withTransaction(async (client) => {
     const updated = await assessmentRepo.updateAssessmentQuery(
       existing.id,
@@ -209,6 +213,7 @@ export const updateAssessmentService = async (assessmentId, body, user, files = 
     for (const source of [...prepared, ...linkSources.prepared]) {
       const resource = await insertPreparedResource(client, source, { userId: user.id });
       await assessmentRepo.linkResourceToAssessmentQuery(existing.id, resource.id, client);
+      newResources.push({ resource, source });
     }
 
     // Same material, new blocks or adaptivity: keep the objectives, re-plan the blueprint.
@@ -218,6 +223,7 @@ export const updateAssessmentService = async (assessmentId, body, user, files = 
 
   // New material means new objectives (instructor edits to the old ones no longer apply).
   if (sourcesChanged) await requestObjectiveExtraction(existing.id);
+  for (const { resource, source } of newResources) await queueRemainingEmbedding(resource, source);
   return { ...result, skippedLinks: linkSources.skipped };
 };
 

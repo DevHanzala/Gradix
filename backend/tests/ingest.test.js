@@ -6,6 +6,10 @@ import { Document, Packer, Paragraph, TextRun } from "docx";
 import app from "../app.js";
 import { extractTextFromFile } from "../helper/textProcessor.js";
 import { embeddingAdapter } from "../helper/embeddingGenerator.js";
+import { prepareText, EMBED_SAMPLE_LIMIT } from "../helper/resourceIngest.js";
+import { searchAssessmentChunks, countAssessmentChunks } from "../services/rag/retrieval.js";
+import { embedRemainingChunksJob } from "../jobs/definitions/resources.js";
+import { queueAdapter } from "../jobs/queue.js";
 import { pool, resetDatabase, createUser, createAssessment, auth, installFakes, flushEmails } from "./helpers.js";
 
 const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
@@ -20,6 +24,7 @@ let instructor;
 beforeEach(async () => {
   await resetDatabase();
   fakes = installFakes();
+  queueAdapter.mode = "inline";
   instructor = await createUser({ role: "instructor", name: "Teacher Ali" });
 });
 
@@ -123,6 +128,66 @@ describe("assessment creation", () => {
     const meta = await pool.query("SELECT content_hash, language, chunking_version, embedding_model FROM resources");
     expect(meta.rows[0]).toMatchObject({ language: "en", chunking_version: 2 });
     expect(meta.rows[0].content_hash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  test("a large document embeds a representative sample now, the rest in the background", async () => {
+    // Plain words with no sentence punctuation: chunker falls back to word-boundary
+    // splitting, giving well over EMBED_SAMPLE_LIMIT chunks for a long enough buffer.
+    const prepared = await prepareText(words(10000).toString(), { sampleLargeDocuments: true });
+    expect(prepared.chunks.length).toBeGreaterThan(EMBED_SAMPLE_LIMIT);
+    expect(prepared.pendingEmbedding).toBe(true);
+    const embedded = prepared.embeddings.filter(Boolean).length;
+    expect(embedded).toBe(EMBED_SAMPLE_LIMIT);
+    // Sampled chunks are spread across the whole document, not just the start.
+    const embeddedIndices = prepared.embeddings.map((e, i) => (e ? i : null)).filter((i) => i !== null);
+    expect(Math.min(...embeddedIndices)).toBeLessThan(prepared.chunks.length * 0.1);
+    expect(Math.max(...embeddedIndices)).toBeGreaterThan(prepared.chunks.length * 0.9);
+
+    // A short document is unaffected: everything embeds up front as before.
+    const small = await prepareText(words(300).toString(), { sampleLargeDocuments: true });
+    expect(small.pendingEmbedding).toBe(false);
+    expect(small.embeddings.every(Boolean)).toBe(true);
+  });
+
+  test("uploading a large document queues background embedding; retrieval only sees embedded chunks until it runs", async () => {
+    queueAdapter.mode = "record";
+    queueAdapter.recorded = [];
+    try {
+      const res = await createWithFile(words(10000), "big.txt", { prompt: "x" });
+      expect(res.status).toBe(201);
+      const assessmentId = res.body.data.id;
+      const { rows: resourceRows } = await pool.query(
+        `SELECT r.id FROM assessment_resources ar JOIN resources r ON r.id = ar.resource_id WHERE ar.assessment_id = $1`,
+        [assessmentId]
+      );
+      const resourceId = resourceRows[0].id;
+
+      const job = queueAdapter.recorded.find((j) => j.name === "resources.embed-remaining");
+      expect(job).toMatchObject({ data: { resourceId }, singletonKey: `resource-${resourceId}` });
+
+      const before = await pool.query(
+        `SELECT count(*) FILTER (WHERE embedding IS NOT NULL)::int AS embedded, count(*)::int AS total
+         FROM resource_chunks WHERE resource_id = $1`,
+        [resourceId]
+      );
+      expect(before.rows[0].embedded).toBe(EMBED_SAMPLE_LIMIT);
+      expect(before.rows[0].total).toBeGreaterThan(EMBED_SAMPLE_LIMIT);
+
+      // Retrieval only ever returns embedded chunks (never errors on the NULL ones).
+      expect(await countAssessmentChunks(assessmentId)).toBe(EMBED_SAMPLE_LIMIT);
+      const found = await searchAssessmentChunks(assessmentId, "word", EMBED_SAMPLE_LIMIT + 20);
+      expect(found.length).toBe(EMBED_SAMPLE_LIMIT);
+
+      // The background job finishes the rest, idempotently.
+      await embedRemainingChunksJob({ resourceId });
+      const after = await pool.query(`SELECT count(*) FILTER (WHERE embedding IS NULL)::int AS missing FROM resource_chunks WHERE resource_id = $1`, [
+        resourceId,
+      ]);
+      expect(after.rows[0].missing).toBe(0);
+      expect(await countAssessmentChunks(assessmentId)).toBe(before.rows[0].total);
+    } finally {
+      queueAdapter.mode = "inline";
+    }
   });
 
   test("if embedding fails nothing is written (atomic)", async () => {

@@ -8,6 +8,22 @@ import { createResourceQuery } from "../repositories/resourceRepository.js";
 import { createResourceChunkQuery } from "../repositories/assessmentRepository.js";
 import { AppError } from "../utils/AppError.js";
 import { storage, safeFileName } from "./storage.js";
+import { withTiming } from "./timing.js";
+import { enqueue } from "../jobs/queue.js";
+
+/**
+ * A document with more chunks than this embeds only a representative, evenly
+ * spread sample synchronously during upload; the rest embed afterwards in the
+ * background (resources.embed-remaining). Objective extraction already only
+ * ever looks at a handful of chunks (CANDIDATE_CHUNKS in objectives.service.js),
+ * so a sample well above that is already enough material to start from, and a
+ * long document no longer makes the upload request itself slow.
+ */
+export const EMBED_SAMPLE_LIMIT = 48;
+
+/** `limit` indices spread evenly across [0, total). */
+export const sampleIndices = (total, limit) =>
+  total <= limit ? Array.from({ length: total }, (_, i) => i) : Array.from({ length: limit }, (_, i) => Math.floor((i * total) / limit));
 
 /**
  * Two-phase ingestion so uploads are atomic:
@@ -32,7 +48,7 @@ export const prepareUploadedFile = async (file) => {
   let text;
   let method;
   try {
-    ({ text, method } = await extractTextWithMethod(file.buffer, file.mimetype));
+    ({ text, method } = await withTiming("ingest.extract", () => extractTextWithMethod(file.buffer, file.mimetype), name));
   } catch (error) {
     if (error instanceof AppError) {
       throw new AppError(error.code, error.status, `${name}: ${error.message}`);
@@ -42,34 +58,58 @@ export const prepareUploadedFile = async (file) => {
 
   // Which extraction path was used is logged and stored (resources.extraction_method).
   console.info(`[ingest] ${name}: text extracted via ${method}`);
-  return { name, mimetype: file.mimetype, size: file.size, buffer: file.buffer, extractionMethod: method, ...(await prepareText(text)) };
+  return {
+    name,
+    mimetype: file.mimetype,
+    size: file.size,
+    buffer: file.buffer,
+    extractionMethod: method,
+    ...(await prepareText(text, { sampleLargeDocuments: true })),
+  };
 };
 
 /** sha256 of the normalised text; identical material hashes the same. */
 export const contentHash = (text) =>
   createHash("sha256").update(String(text).normalize("NFC").replace(/\s+/gu, " ").trim()).digest("hex");
 
-/** Chunk + embed extracted text. Pure (writes nothing). */
-export const prepareText = async (text) => {
-  const chunks = await chunkDocument(text);
-  const embeddings = await embedPassages(chunks.map((c) => c.text));
+/**
+ * Chunk + embed extracted text. Pure (writes nothing).
+ * With sampleLargeDocuments, a document over EMBED_SAMPLE_LIMIT chunks only embeds
+ * an evenly spread sample now (pendingEmbedding: true); the caller is responsible
+ * for queuing resources.embed-remaining for the rest. Used only for uploads/links,
+ * which embed synchronously inside the HTTP request; the rechunk job (already a
+ * background job, nothing to speed up) always embeds everything.
+ */
+export const prepareText = async (text, { sampleLargeDocuments = false } = {}) => {
+  const chunks = await withTiming("ingest.chunk", () => chunkDocument(text), `chars=${text.length}`);
+  const pendingEmbedding = sampleLargeDocuments && chunks.length > EMBED_SAMPLE_LIMIT;
+  const sampled = pendingEmbedding ? sampleIndices(chunks.length, EMBED_SAMPLE_LIMIT) : chunks.map((_, i) => i);
+  const sampledSet = new Set(sampled);
+  const vectors = await withTiming(
+    "ingest.embed",
+    () => embedPassages(sampled.map((i) => chunks[i].text)),
+    `chunks=${sampled.length}/${chunks.length}${pendingEmbedding ? " (sample now, rest in background)" : ""}`
+  );
+  let vi = 0;
+  const embeddings = chunks.map((_, i) => (sampledSet.has(i) ? vectors[vi++] : null));
   return {
     text,
     hash: contentHash(text),
     language: detectLanguage(text),
     chunks,
     embeddings,
+    pendingEmbedding,
   };
 };
 
-/** Replace a resource's chunks (used by upload and by the re-chunk job). */
+/** Replace a resource's chunks (used by upload and by the re-chunk job). A null embedding is filled in later. */
 export const insertChunks = async (client, resourceId, prepared) => {
   for (const [i, chunk] of prepared.chunks.entries()) {
     await createResourceChunkQuery(
       {
         resourceId,
         chunkText: chunk.text,
-        embedding: prepared.embeddings[i],
+        embedding: prepared.embeddings[i] ?? null,
         chunkIndex: chunk.index,
         tokenCount: chunk.tokenCount,
         embeddingModel: EMBEDDING_MODEL,
@@ -90,8 +130,14 @@ export const prepareUploadedFiles = async (files = []) => {
 
 /** Read a web page or YouTube transcript and chunk/embed it (writes nothing). */
 export const prepareLink = async (url, { language } = {}) => {
-  const { title, text, method } = await extractLinkText(url, { language });
-  return { name: String(title).slice(0, 250), url: String(url).trim(), contentType: "link", extractionMethod: method, ...(await prepareText(text)) };
+  const { title, text, method } = await withTiming("ingest.download", () => extractLinkText(url, { language }), url);
+  return {
+    name: String(title).slice(0, 250),
+    url: String(url).trim(),
+    contentType: "link",
+    extractionMethod: method,
+    ...(await prepareText(text, { sampleLargeDocuments: true })),
+  };
 };
 
 /**
@@ -135,4 +181,20 @@ export const insertPreparedResource = async (client, prepared, { userId, visibil
   }
 
   return resource;
+};
+
+/**
+ * A resource whose upload only embedded a representative sample (prepared.pendingEmbedding)
+ * finishes embedding the rest in the background. Call with insertPreparedResource's own
+ * return value once its transaction has committed; a duplicate resource is someone else's
+ * upload (or none at all, if it is simply unchanged), so it is never queued from here.
+ */
+export const queueRemainingEmbedding = async (resource, prepared) => {
+  if (!prepared.pendingEmbedding || resource.duplicate) return;
+  try {
+    await enqueue("resources.embed-remaining", { resourceId: resource.id }, { singletonKey: `resource-${resource.id}` });
+  } catch (error) {
+    // The resource and its sample embeddings are already saved and usable; this just finishes the rest.
+    console.error(`[ingest] could not queue background embedding for resource ${resource.id}: ${error.message}`);
+  }
 };

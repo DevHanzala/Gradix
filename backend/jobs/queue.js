@@ -18,12 +18,21 @@ export const queueAdapter = {
 
 let bossPromise = null;
 
+/**
+ * pg-boss needs its own session-pinned connection for LISTEN/NOTIFY (instant job
+ * pickup; otherwise it falls back to polling every few seconds). A transaction-mode
+ * pooler (e.g. a Neon "-pooler" host, PgBouncer) recycles connections between
+ * queries and breaks that, silently forcing every job back onto the slow poll.
+ * Set PGBOSS_PGHOST (and the sibling PGBOSS_PG* vars, if they also differ) to the
+ * direct/unpooled host so the worker gets real LISTEN/NOTIFY; everything else
+ * (local dev, Docker, tests) has no pooler and needs none of this.
+ */
 const connectionOptions = () => ({
-  host: process.env.PGHOST,
-  port: Number(process.env.PGPORT) || 5432,
-  database: process.env.PGDATABASE,
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
+  host: process.env.PGBOSS_PGHOST || process.env.PGHOST,
+  port: Number(process.env.PGBOSS_PGPORT || process.env.PGPORT) || 5432,
+  database: process.env.PGBOSS_PGDATABASE || process.env.PGDATABASE,
+  user: process.env.PGBOSS_PGUSER || process.env.PGUSER,
+  password: process.env.PGBOSS_PGPASSWORD || process.env.PGPASSWORD,
   ssl: process.env.PGSSLMODE === "disable" ? false : { rejectUnauthorized: true },
   schema: "pgboss",
   application_name: "gradix",

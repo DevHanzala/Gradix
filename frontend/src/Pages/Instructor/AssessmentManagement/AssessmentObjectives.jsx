@@ -59,6 +59,21 @@ function AssessmentObjectives() {
   // Poll while the background extraction runs.
   const extracting = view?.objectivesState === "extracting";
   const stalled = extracting && Boolean(view?.objectivesStalled);
+  const progress = view?.objectivesProgress;
+  const progressTitle =
+    progress?.stage === "generating"
+      ? t("objectives.progress.writingTitle")
+      : progress?.stage === "retrieving"
+        ? t("objectives.progress.analysingTitle")
+        : t("objectives.extractingTitle");
+  const progressBody =
+    progress?.stage === "generating"
+      ? t("objectives.progress.writingBody")
+      : progress?.stage === "retrieving"
+        ? progress.chunks > 0
+          ? t("objectives.progress.analysingBody", { count: progress.chunks })
+          : t("objectives.progress.analysingBodyPrompt")
+        : t("objectives.extractingBody");
   useEffect(() => {
     if (!extracting) return undefined;
     const timer = setInterval(() => load(), POLL_MS);
@@ -182,8 +197,8 @@ function AssessmentObjectives() {
       </Card>
 
       {extracting && !stalled && (
-        <Alert tone="info" title={t("objectives.extractingTitle")} className="mb-6">
-          {t("objectives.extractingBody")}
+        <Alert tone="info" title={progressTitle} className="mb-6">
+          {progressBody}
         </Alert>
       )}
       {stalled && (

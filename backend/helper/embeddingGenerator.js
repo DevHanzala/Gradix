@@ -93,6 +93,17 @@ const embedWithGemini = async (texts) => {
 export const estimateTokenCount = (text) => Math.ceil(String(text).split(/\s+/u).filter(Boolean).length * 1.9) + 2;
 
 /**
+ * Loads the local embedding model in the background, so the first real upload
+ * after a cold start is not the one paying for it (measured: ~2.5-3.5s the first
+ * time, well under 100ms once warm). Never awaited by the caller and never throws;
+ * a failure here just means the usual first-use load happens on the first request.
+ */
+export const warmUp = () => {
+  if (EMBEDDING_PROVIDER !== "local") return;
+  loadPipeline().catch((error) => console.error(`[embed] warm-up failed, will retry on first use: ${error.message}`));
+};
+
+/**
  * Indirection so tests can avoid downloading the model.
  * embed(texts[]) -> number[][]; countTokens(text) -> number
  */

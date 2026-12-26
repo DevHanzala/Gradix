@@ -4,6 +4,7 @@ import { enqueue } from "../queue.js";
 import { prepareText, insertChunks } from "../../helper/resourceIngest.js";
 import { CHUNKING_VERSION } from "../../helper/chunker.js";
 import { EMBEDDING_MODEL, embedPassages, toPgVector } from "../../helper/embeddingGenerator.js";
+import { withTiming } from "../../helper/timing.js";
 
 /**
  * Bring a resource up to the current chunking + embedding version.
@@ -84,6 +85,37 @@ export const reembedPoolJob = async () => {
   }
 };
 
+/**
+ * Finish embedding a large resource whose upload only embedded a representative
+ * sample (helper/resourceIngest.js's EMBED_SAMPLE_LIMIT). Idempotent: only chunks
+ * still missing an embedding are picked up, so a retry or a re-run never redoes work.
+ */
+export const embedRemainingChunksJob = async ({ resourceId }) => {
+  let embedded = 0;
+  for (;;) {
+    const { rows } = await db.query(
+      `SELECT id, chunk_text FROM resource_chunks WHERE resource_id = $1 AND embedding IS NULL ORDER BY chunk_index LIMIT 100`,
+      [resourceId]
+    );
+    if (!rows.length) break;
+    const vectors = await withTiming(
+      "ingest.embedRemaining",
+      () => embedPassages(rows.map((r) => r.chunk_text)),
+      `resource=${resourceId} chunks=${rows.length}`
+    );
+    for (const [i, r] of rows.entries()) {
+      await db.query(`UPDATE resource_chunks SET embedding = $2::vector, embedding_model = $3 WHERE id = $1`, [
+        r.id,
+        toPgVector(vectors[i]),
+        EMBEDDING_MODEL,
+      ]);
+    }
+    embedded += rows.length;
+  }
+  return { embedded };
+};
+
 defineJob("resources.rechunk", rechunkResourceJob, { policy: "stately" });
 defineJob("resources.rechunk-sweep", rechunkSweepJob, { policy: "stately", retryLimit: 1 });
 defineJob("pool.reembed", reembedPoolJob, { policy: "stately", retryLimit: 2 });
+defineJob("resources.embed-remaining", embedRemainingChunksJob, { policy: "stately", retryLimit: 3 });

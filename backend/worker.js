@@ -11,6 +11,8 @@ const start = async () => {
     const { startJobWorkers, stopJobWorkers } = await import("./jobs/index.js");
     await startJobWorkers();
     console.log("Gradix worker started");
+    // Fire-and-forget: this is the process that actually embeds, in RUN_WORKER_IN_PROCESS=false setups.
+    import("./helper/embeddingGenerator.js").then(({ warmUp }) => warmUp());
 
     const shutdown = async (signal) => {
       console.log(`Worker received ${signal}; finishing current jobs…`);

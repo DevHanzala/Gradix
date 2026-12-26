@@ -8,6 +8,7 @@ import { buildBlueprint } from "./blueprint.js";
 import { requireAssessmentAccess } from "./assessmentAccess.js";
 import { AppError } from "../utils/AppError.js";
 import { normalizeText } from "../utils/grading.js";
+import { logTiming, withTiming } from "../helper/timing.js";
 
 /**
  * Learning objectives: extraction (background job), instructor editing and
@@ -40,7 +41,7 @@ export const recomputeBlueprint = async (assessmentId, client = db) => {
 export const requestObjectiveExtraction = async (assessmentId) => {
   await objectiveRepo.setObjectivesStateQuery(assessmentId, { state: "extracting", status: "draft" });
   try {
-    await enqueue("objectives.extract", { assessmentId }, { singletonKey: `assessment-${assessmentId}` });
+    await enqueue("objectives.extract", { assessmentId, enqueuedAt: Date.now() }, { singletonKey: `assessment-${assessmentId}` });
   } catch (error) {
     // The assessment itself is saved; the instructor can retry or add objectives by hand.
     console.error(`[objectives] could not queue extraction for ${assessmentId}: ${error.message}`);
@@ -144,21 +145,29 @@ const selectExtractionChunks = async (assessment) => {
  * Job handler: extract objectives for an assessment. Idempotent: replaces AI
  * objectives each run; does nothing once the assessment is being published.
  */
-export const extractObjectivesJob = async ({ assessmentId }, { attempt = 1, maxAttempts = 1 } = {}) => {
+export const extractObjectivesJob = async ({ assessmentId, enqueuedAt }, { attempt = 1, maxAttempts = 1 } = {}) => {
+  if (enqueuedAt) logTiming("objectives.queueWait", Date.now() - enqueuedAt, `assessment=${assessmentId}`);
   const assessment = await objectiveRepo.findAssessmentLifecycleQuery(assessmentId);
   if (!assessment || !EDITABLE_STATUSES.includes(assessment.status)) return { skipped: true };
 
   try {
-    const chunks = await selectExtractionChunks(assessment);
+    await objectiveRepo.setObjectivesProgressQuery(assessmentId, { stage: "retrieving" });
+    const chunks = await withTiming("objectives.retrieval", () => selectExtractionChunks(assessment), `assessment=${assessmentId}`);
     const range = objectiveRange(await findQuestionBlocksByAssessmentQuery(assessmentId));
-    const text = await generateContent(buildExtractionPrompt(assessment, chunks, range), {
-      purpose: "objective_extraction",
-      assessmentId,
-      userId: assessment.instructor_id,
-      maxOutputTokens: 3000,
-      temperature: 0.3,
-      responseMimeType: "application/json",
-    });
+    await objectiveRepo.setObjectivesProgressQuery(assessmentId, { stage: "generating", chunks: chunks.length });
+    const text = await withTiming(
+      "objectives.llm",
+      () =>
+        generateContent(buildExtractionPrompt(assessment, chunks, range), {
+          purpose: "objective_extraction",
+          assessmentId,
+          userId: assessment.instructor_id,
+          maxOutputTokens: 3000,
+          temperature: 0.3,
+          responseMimeType: "application/json",
+        }),
+      `assessment=${assessmentId}`
+    );
     const objectives = parseObjectives(text, new Set(chunks.map((c) => c.id)), range);
 
     await withTransaction(async (client) => {
@@ -194,6 +203,7 @@ const toView = async (assessmentId) => {
     isExecuted: assessment.is_executed,
     objectivesState: assessment.objectives_state,
     objectivesError: assessment.objectives_error,
+    objectivesProgress: assessment.objectives_progress || null,
     // Extraction normally takes well under a minute; past this the UI offers a retry.
     objectivesStalled:
       assessment.objectives_state === "extracting" &&

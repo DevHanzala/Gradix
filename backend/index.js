@@ -32,6 +32,9 @@ const startServer = async () => {
     server.listen(port, "0.0.0.0", () => {
       console.log(`Gradix backend listening on port ${port}`);
     });
+    // Fire-and-forget, after listening so it never delays becoming ready: load the local
+    // embedding model now instead of on whichever upload happens to be first.
+    import("./helper/embeddingGenerator.js").then(({ warmUp }) => warmUp());
 
     // Background jobs (objectives, question pools...) run in this process unless
     // RUN_WORKER_IN_PROCESS=false (or JOBS_IN_API=false), in which case `npm run worker` must run.
