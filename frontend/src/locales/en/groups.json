@@ -25,5 +25,20 @@
   "descriptionLabel": "Description (optional)",
   "deleteOne": "Delete {{name}}",
   "deleteTitle": "Delete {{name}}?",
-  "deleteBody": "The group and its memberships are removed. User accounts, enrollments and results are not affected."
+  "deleteBody": "The group and its memberships are removed. User accounts, enrollments and results are not affected.",
+  "classroom": {
+    "importFromClassroom": "Import from Google Classroom",
+    "importModalTitle": "Import from Google Classroom",
+    "importLoadFailed": "Could not load your Google Classroom courses.",
+    "noCourses": "No active Google Classroom courses found.",
+    "studentsCount": "{{count}} students",
+    "alreadyImported": "Imported",
+    "importButton": "Import",
+    "importFailed": "Could not import this course.",
+    "importedToast": "Imported {{name}}: {{added}} added, {{removed}} removed.",
+    "linkedBadge": "Linked to {{course}} on Google Classroom",
+    "syncRoster": "Sync roster",
+    "syncedToast": "Roster synced: {{added}} added, {{removed}} removed.",
+    "syncFailed": "Could not sync the roster."
+  }
 }

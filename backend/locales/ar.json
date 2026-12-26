@@ -45,6 +45,13 @@
       "subject": "نتائجك: {{title}}",
       "body": "نتائجك في {{title}} جاهزة: {{percentage}}%.",
       "button": "عرض النتائج"
+    },
+    "classroomInvite": {
+      "subject": "أضافك معلمك إلى {{course}} - Gradix",
+      "body": "أضافك معلمك إلى {{course}} على Google Classroom. أعدّ حساب Gradix الخاص بك لرؤية واجباتك ونتائجك.",
+      "button": "عيّن كلمة مرورك",
+      "alternative": "يمكنك أيضًا تسجيل الدخول بنفس حساب Google الذي تستخدمه في Google Classroom - بلا حاجة لكلمة مرور.",
+      "expiry": "ينتهي هذا الرابط خلال 7 أيام."
     }
   },
   "role": {

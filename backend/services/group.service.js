@@ -60,7 +60,7 @@ export const listGroupsService = async (user) => {
   return rows.map(groupRow);
 };
 
-const requireGroup = async (groupId, user, client = db) => {
+export const requireGroup = async (groupId, user, client = db) => {
   const id = Number.parseInt(groupId, 10);
   if (!Number.isInteger(id)) throw notFound();
   const { rows } = await client.query(`SELECT * FROM groups WHERE id = $1`, [id]);

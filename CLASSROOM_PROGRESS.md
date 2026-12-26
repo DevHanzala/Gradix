@@ -2,7 +2,7 @@
 
 Branch: `feature/google-classroom`. Resume here after a context reset: read this file first.
 
-## Status: section 1 done, starting section 2
+## Status: sections 1-2 done, starting section 3
 
 ## Architecture decisions
 
@@ -84,6 +84,42 @@ Branch: `feature/google-classroom`. Resume here after a context reset: read this
   `profile.classroom.*` (en/ur/ar/fa — sd falls back to English) and `notifications.types.classroom_*`
   (en/ur/ar/fa). `NotificationBell.jsx` routes the reconnect notification to `/profile`.
 - `.env.example` and `tests/setup/globalSetup.js` updated with the 4 new env vars.
+
+## What's built so far (section 2)
+
+- `roster.service.js`: `listClassroomCoursesService` (teacher's active courses + live student count
+  + already-imported flag), `importCourseService` (creates/updates the linked group + runs a roster
+  sync), `syncRosterService` (add/invite/remove/skip, diffed against the current Classroom roster),
+  `listMyClassroomLinksService`, `getGroupClassroomLinkService`.
+- **Decision**: roster import/sync runs synchronously in the request (not a pg-boss job) — class
+  rosters are small and the existing `addMembersService` in `group.service.js` is synchronous too, so
+  this matches the codebase's existing pattern; a `notify()` still fires on completion as section 5.2
+  asks. Only grade sync (section 4) uses a background job, per the brief.
+- **Decision**: the Google API calls for roster/coursework/grades always use the *connecting
+  instructor's* stored tokens (`link.connected_by`), never the acting user's — an admin or super admin
+  managing the group usually has no Classroom connection of their own. Gradix-side permission is
+  separately enforced by `requireGroup` (now exported from `group.service.js`), which already scopes by
+  group membership exactly as "importing instructor, admins of that group, or super admin" requires.
+  404 (not 403) is returned to outsiders, matching the existing "another institution's group is missing"
+  convention. Invited students (no prior Gradix account) are created pre-verified (`createInvitedStudent` in the
+  repository) — the teacher's `classroom.profile.emails` grant is treated as Google's own attestation of
+  that address, so there is no separate "verify your email" step. A 7-day reset-password token is
+  generated and emailed (`sendClassroomInvitationEmail`), and the account has no password until they set
+  one; they can also just "Sign in with Google" later, which auto-links by e-mail (existing
+  `googleAuthService` behavior for unverified accounts — untouched here, just relied upon).
+- Routes added: `GET /courses` + `POST /courses/:googleCourseId/import` (instructor only — these browse
+  the *caller's own* Google account), `GET /links` (instructor's own imports), `GET
+  /groups/:groupId/link` + `POST /links/:linkId/sync` (instructor/admin/super_admin, fine-grained via
+  `requireGroup`).
+- Tests: `tests/googleClassroomRoster.test.js` (9 tests) — listing with counts, instructor-only
+  enforcement, import creates group + matches/invites students, re-import updates instead of
+  duplicating, no-visible-email is skipped not crashed, sync adds/removes while preserving an existing
+  enrollment's results, a shared admin can sync (uses the instructor's tokens) while an outsider gets
+  404, unknown course id, and a group-name clash is reported as 409 `CLASSROOM_GROUP_NAME_CONFLICT`.
+- Frontend: `ImportClassroomModal.jsx` (course picker with live counts + already-imported state),
+  `Groups.jsx` gets an instructor-only "Import from Google Classroom" button and, per selected group, a
+  `ClassroomLinkStatus` badge + "Sync roster" button (visible to whoever can see that group). New
+  `groups.classroom.*` i18n keys (en/ur/ar/fa; sd falls back to English, matching its existing `{}` file).
 
 ## Section checklist
 

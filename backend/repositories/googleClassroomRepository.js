@@ -80,6 +80,23 @@ export const touchCourseLinkSync = async (id) => {
   return rows[0] || null;
 };
 
+// ==================== invited students ====================
+
+/**
+ * A student found on a roster with no Gradix account. Pre-verified: Google
+ * (via the teacher's classroom.profile.emails grant) already attests this
+ * email, so there is no separate "verify your email" step for them.
+ */
+export const createInvitedStudent = async ({ name, email }) => {
+  const { rows } = await db.query(
+    `INSERT INTO users (name, email, role, verified, provider, created_at, updated_at)
+     VALUES ($1, $2, 'student', TRUE, 'manual', NOW(), NOW())
+     RETURNING id, name, email, role, verified, provider, created_at, language_preference`,
+    [name.slice(0, 255), email]
+  );
+  return rows[0];
+};
+
 export const listCourseLinksForInstructor = async (userId) => {
   const { rows } = await db.query(
     `SELECT cl.*, g.name AS group_name FROM google_course_links cl JOIN groups g ON g.id = cl.group_id WHERE cl.connected_by = $1 ORDER BY cl.created_at DESC`,

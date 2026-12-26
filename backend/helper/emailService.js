@@ -7,6 +7,7 @@ import {
   accountDeletedEmailTemplate,
   assessmentPublishedTemplate,
   resultsReadyTemplate,
+  classroomInvitationTemplate,
 } from "../utils/emailTemplates.js";
 import { formatDateTime, normalizeLanguage } from "./i18n.js";
 import { sendWithProvider } from "./emailProviders.js";
@@ -88,5 +89,16 @@ export const sendResultsReadyEmail = (recipient, assessmentTitle, percentage, as
       assessmentTitle,
       percentage,
       resultsUrl: appUrl(`/student/results/${assessmentId}`),
+    })
+  );
+
+export const sendClassroomInvitationEmail = (recipient, courseName, resetToken) =>
+  deliver(
+    recipient.email,
+    classroomInvitationTemplate({
+      lang: lang(recipient),
+      name: recipient.name,
+      courseName,
+      setPasswordUrl: appUrl(`/reset-password/${resetToken}`),
     })
   );

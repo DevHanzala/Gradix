@@ -8,6 +8,13 @@ import {
   getConnectionStatusService,
   disconnectService,
 } from "../services/integrations/googleClassroom/oauth.service.js";
+import {
+  listClassroomCoursesService,
+  listMyClassroomLinksService,
+  getGroupClassroomLinkService,
+  importCourseService,
+  syncRosterService,
+} from "../services/integrations/googleClassroom/roster.service.js";
 
 const router = express.Router();
 const handle = (fn, status = 200) => async (req, res, next) => {
@@ -38,5 +45,15 @@ router.use(protect, classroomLimiter);
 router.get("/status", handle((req) => getConnectionStatusService(req.user)));
 router.get("/connect", authorizeRoles("instructor"), handle((req) => getConnectAuthUrlService(req.user)));
 router.post("/disconnect", authorizeRoles("instructor"), handle((req) => disconnectService(req.user)));
+
+const staff = authorizeRoles("instructor", "admin", "super_admin");
+// Browsing and importing use the caller's own Google Classroom account (teacherId=me).
+router.get("/courses", authorizeRoles("instructor"), handle((req) => listClassroomCoursesService(req.user)));
+router.post("/courses/:googleCourseId/import", authorizeRoles("instructor"), handle((req) => importCourseService(req.user, req.params.googleCourseId), 201));
+router.get("/links", authorizeRoles("instructor"), handle((req) => listMyClassroomLinksService(req.user)));
+// Managing an already-linked class: the importing instructor, admins of that group, or the super admin
+// (enforced by requireGroup inside the service, via group membership).
+router.get("/groups/:groupId/link", staff, handle((req) => getGroupClassroomLinkService(req.user, req.params.groupId)));
+router.post("/links/:linkId/sync", staff, handle((req) => syncRosterService(req.user, Number.parseInt(req.params.linkId, 10) || 0)));
 
 export default router;

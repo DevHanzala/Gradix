@@ -25,5 +25,20 @@
   "descriptionLabel": "توضیح (اختیاری)",
   "deleteOne": "حذف {{name}}",
   "deleteTitle": "{{name}} حذف شود؟",
-  "deleteBody": "گروه و عضویت‌های آن حذف می‌شوند. حساب‌ها، ثبت‌نام‌ها و نتایج کاربران تغییری نمی‌کنند."
+  "deleteBody": "گروه و عضویت‌های آن حذف می‌شوند. حساب‌ها، ثبت‌نام‌ها و نتایج کاربران تغییری نمی‌کنند.",
+  "classroom": {
+    "importFromClassroom": "درون‌ریزی از Google Classroom",
+    "importModalTitle": "درون‌ریزی از Google Classroom",
+    "importLoadFailed": "بارگذاری دوره‌های Google Classroom شما ممکن نشد.",
+    "noCourses": "هیچ دوره فعالی در Google Classroom یافت نشد.",
+    "studentsCount": "{{count}} دانش‌آموز",
+    "alreadyImported": "درون‌ریزی‌شده",
+    "importButton": "درون‌ریزی",
+    "importFailed": "درون‌ریزی این دوره ممکن نشد.",
+    "importedToast": "{{name}} درون‌ریزی شد: {{added}} افزوده، {{removed}} حذف‌شده.",
+    "linkedBadge": "متصل به {{course}} در Google Classroom",
+    "syncRoster": "همگام‌سازی فهرست",
+    "syncedToast": "فهرست همگام‌سازی شد: {{added}} افزوده، {{removed}} حذف‌شده.",
+    "syncFailed": "همگام‌سازی فهرست ممکن نشد."
+  }
 }

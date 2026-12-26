@@ -25,5 +25,20 @@
   "descriptionLabel": "الوصف (اختياري)",
   "deleteOne": "حذف {{name}}",
   "deleteTitle": "حذف {{name}}؟",
-  "deleteBody": "تُحذف المجموعة وعضوياتها. لا تتأثر حسابات المستخدمين والتسجيلات والنتائج."
+  "deleteBody": "تُحذف المجموعة وعضوياتها. لا تتأثر حسابات المستخدمين والتسجيلات والنتائج.",
+  "classroom": {
+    "importFromClassroom": "الاستيراد من Google Classroom",
+    "importModalTitle": "الاستيراد من Google Classroom",
+    "importLoadFailed": "تعذّر تحميل مقرراتك في Google Classroom.",
+    "noCourses": "لم يتم العثور على مقررات نشطة في Google Classroom.",
+    "studentsCount": "{{count}} طالب",
+    "alreadyImported": "مستورَد",
+    "importButton": "استيراد",
+    "importFailed": "تعذّر استيراد هذا المقرر.",
+    "importedToast": "تم استيراد {{name}}: أُضيف {{added}}، وأُزيل {{removed}}.",
+    "linkedBadge": "مرتبط بـ {{course}} على Google Classroom",
+    "syncRoster": "مزامنة القائمة",
+    "syncedToast": "تمت مزامنة القائمة: أُضيف {{added}}، وأُزيل {{removed}}.",
+    "syncFailed": "تعذّرت مزامنة القائمة."
+  }
 }

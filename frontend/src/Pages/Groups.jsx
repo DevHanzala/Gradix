@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { FaLayerGroup, FaPlus, FaTrash, FaUserMinus, FaUsers } from "react-icons/fa";
+import { FaGoogle, FaLayerGroup, FaPlus, FaSyncAlt, FaTrash, FaUserMinus, FaUsers } from "react-icons/fa";
 import useAuthStore from "../store/authStore.js";
 import {
   addGroupMembersApi,
@@ -11,6 +11,8 @@ import {
   fetchGroupsApi,
   removeGroupMemberApi,
 } from "../api/groups.api.js";
+import { fetchClassroomEnabledApi, fetchGroupClassroomLinkApi, syncClassroomRosterApi } from "../api/classroom.api.js";
+import ImportClassroomModal from "../components/ImportClassroomModal.jsx";
 import { errorMessage } from "../utils/forms.js";
 import { formatNumber } from "../utils/format.js";
 import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, Input, Modal, PageHeader, ResponsiveTable, SkeletonList, Textarea } from "../components/ui";
@@ -19,7 +21,53 @@ import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, Input, Mo
  * Groups (classes, departments). The super admin creates groups and manages
  * members; admins see the groups they belong to (their scope for role changes).
  */
-function Members({ group, canManage, onChanged }) {
+/** Classroom badge + "Sync roster" for a group, if it was imported from Google Classroom. */
+function ClassroomLinkStatus({ group, classroomEnabled }) {
+  const { t } = useTranslation();
+  const [link, setLink] = useState(undefined); // undefined: loading, null: not linked
+  const [syncing, setSyncing] = useState(false);
+
+  const load = useCallback(() => {
+    if (!classroomEnabled) return;
+    fetchGroupClassroomLinkApi(group.id)
+      .then((res) => setLink(res.data.data))
+      .catch(() => setLink(null));
+  }, [group.id, classroomEnabled]);
+
+  useEffect(() => {
+    setLink(undefined);
+    load();
+  }, [load]);
+
+  if (!classroomEnabled || !link) return null;
+
+  const sync = async () => {
+    setSyncing(true);
+    try {
+      const summary = (await syncClassroomRosterApi(link.id)).data.data;
+      toast.success(t("groups.classroom.syncedToast", { added: formatNumber(summary.added), removed: formatNumber(summary.removed) }));
+      load();
+    } catch (e) {
+      toast.error(errorMessage(e, t("groups.classroom.syncFailed")));
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-control bg-primary-50 px-3 py-2">
+      <span className="flex items-center gap-2 text-sm font-medium text-primary-800">
+        <FaGoogle aria-hidden="true" />
+        {t("groups.classroom.linkedBadge", { course: link.course_name })}
+      </span>
+      <Button variant="secondary" size="md" icon={FaSyncAlt} loading={syncing} onClick={sync}>
+        {t("groups.classroom.syncRoster")}
+      </Button>
+    </div>
+  );
+}
+
+function Members({ group, canManage, classroomEnabled, onChanged }) {
   const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -73,6 +121,7 @@ function Members({ group, canManage, onChanged }) {
 
   return (
     <div className="space-y-4">
+      <ClassroomLinkStatus group={group} classroomEnabled={classroomEnabled} />
       {canManage && (
         <form onSubmit={add} className="space-y-3">
           <Textarea
@@ -128,6 +177,7 @@ function Groups() {
   const { t } = useTranslation();
   const role = useAuthStore((s) => s.user?.role);
   const canManage = role === "super_admin";
+  const isInstructor = role === "instructor";
   const [groups, setGroups] = useState(null);
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -135,6 +185,8 @@ function Groups() {
   const [form, setForm] = useState({ name: "", description: "" });
   const [formError, setFormError] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [classroomEnabled, setClassroomEnabled] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -148,6 +200,23 @@ function Groups() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    fetchClassroomEnabledApi()
+      .then((res) => setClassroomEnabled(res.data.data.enabled))
+      .catch(() => setClassroomEnabled(false));
+  }, []);
+
+  const onImported = async (groupId) => {
+    setImporting(false);
+    try {
+      const list = (await fetchGroupsApi()).data.data;
+      setGroups(list);
+      setSelected(list.find((g) => g.id === groupId) || null);
+    } catch {
+      load();
+    }
+  };
 
   const create = async () => {
     setFormError(null);
@@ -178,11 +247,18 @@ function Groups() {
         title={t("nav.groups")}
         description={canManage ? t("groups.descriptionSuper") : t("groups.descriptionAdmin")}
         actions={
-          canManage && (
-            <Button icon={FaPlus} onClick={() => setCreating(true)}>
-              {t("groups.create")}
-            </Button>
-          )
+          <>
+            {classroomEnabled && isInstructor && (
+              <Button variant="secondary" icon={FaGoogle} onClick={() => setImporting(true)}>
+                {t("groups.classroom.importFromClassroom")}
+              </Button>
+            )}
+            {canManage && (
+              <Button icon={FaPlus} onClick={() => setCreating(true)}>
+                {t("groups.create")}
+              </Button>
+            )}
+          </>
         }
       />
       {error ? (
@@ -233,7 +309,7 @@ function Groups() {
             <CardHeader title={selected ? selected.name : t("groups.members")} description={selected?.description || undefined} />
             <CardBody>
               {selected ? (
-                <Members key={selected.id} group={selected} canManage={canManage} onChanged={load} />
+                <Members key={selected.id} group={selected} canManage={canManage} classroomEnabled={classroomEnabled} onChanged={load} />
               ) : (
                 <p className="text-sm text-ink-muted">{t("groups.selectOne")}</p>
               )}
@@ -275,6 +351,8 @@ function Groups() {
       >
         {t("groups.deleteBody")}
       </Modal>
+
+      <ImportClassroomModal isOpen={importing} onClose={() => setImporting(false)} onImported={onImported} />
     </>
   );
 }

@@ -122,3 +122,16 @@ export const resultsReadyTemplate = ({ lang, name, assessmentTitle, percentage, 
   ${button(resultsUrl, translate(lang, "email.resultsReady.button"))}`
   ),
 });
+
+/** A student found on a teacher's Google Classroom roster but with no Gradix account yet. */
+export const classroomInvitationTemplate = ({ lang, name, courseName, setPasswordUrl }) => ({
+  subject: translate(lang, "email.classroomInvite.subject", { course: courseName }),
+  html: layout(
+    lang,
+    `${greeting(lang, name)}
+  <p>${tx(lang, "email.classroomInvite.body", { course: courseName })}</p>
+  ${button(setPasswordUrl, translate(lang, "email.classroomInvite.button"))}
+  <p>${tx(lang, "email.classroomInvite.alternative")}</p>
+  <p>${tx(lang, "email.classroomInvite.expiry")}</p>`
+  ),
+});

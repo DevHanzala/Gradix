@@ -25,5 +25,20 @@
   "descriptionLabel": "تفصیل (اختیاری)",
   "deleteOne": "{{name}} حذف کریں",
   "deleteTitle": "{{name}} حذف کریں؟",
-  "deleteBody": "گروپ اور اس کی رکنیتیں ختم ہو جائیں گی۔ صارفین کے اکاؤنٹ، شمولیتیں اور نتائج متاثر نہیں ہوں گے۔"
+  "deleteBody": "گروپ اور اس کی رکنیتیں ختم ہو جائیں گی۔ صارفین کے اکاؤنٹ، شمولیتیں اور نتائج متاثر نہیں ہوں گے۔",
+  "classroom": {
+    "importFromClassroom": "گوگل کلاس روم سے درآمد کریں",
+    "importModalTitle": "گوگل کلاس روم سے درآمد کریں",
+    "importLoadFailed": "آپ کے گوگل کلاس روم کورسز لوڈ نہیں ہو سکے۔",
+    "noCourses": "کوئی فعال گوگل کلاس روم کورس نہیں ملا۔",
+    "studentsCount": "{{count}} طلبہ",
+    "alreadyImported": "درآمد شدہ",
+    "importButton": "درآمد کریں",
+    "importFailed": "یہ کورس درآمد نہیں ہو سکا۔",
+    "importedToast": "{{name}} درآمد ہو گیا: {{added}} شامل، {{removed}} ہٹائے گئے۔",
+    "linkedBadge": "گوگل کلاس روم پر {{course}} سے منسلک",
+    "syncRoster": "روسٹر مطابقت دیں",
+    "syncedToast": "روسٹر مطابقت ہو گئی: {{added}} شامل، {{removed}} ہٹائے گئے۔",
+    "syncFailed": "روسٹر مطابقت نہیں ہو سکی۔"
+  }
 }
