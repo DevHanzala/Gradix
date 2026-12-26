@@ -96,6 +96,9 @@
     "noPractice": "هن تشخيص لاءِ مشق جا سوال موجود ناهن.",
     "footer": "Gradix پاران ٺاهيل."
   },
+  "classroom": {
+    "courseworkDescription": "هي جانچ Gradix تي کوليو: {{url}}"
+  },
   "paper": {
     "teacher": "استاد",
     "subject": "مضمون",

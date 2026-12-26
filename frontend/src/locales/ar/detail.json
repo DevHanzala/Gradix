@@ -12,5 +12,27 @@
   "noSources": "لا توجد موارد أو روابط.",
   "objectivesAndPublishing": "الأهداف والنشر",
   "printPaper": "طباعة الورقة",
-  "state": "الحالة"
+  "state": "الحالة",
+  "classroom": {
+    "title": "غوغل كلاسروم",
+    "loadFailed": "تعذّر تحميل صفوف Google Classroom الخاصة بك.",
+    "posted": "تم النشر إلى",
+    "postToMore": "النشر إلى صفوف أخرى",
+    "noMoreClasses": "تم نشر هذا بالفعل إلى كل صف قمت باستيراده.",
+    "maxPoints": "من {{points}} نقطة",
+    "due": "الموعد النهائي {{date}}",
+    "syncMode": "مزامنة الدرجات",
+    "syncManual": "يدويًا، عند النقر على مزامنة",
+    "syncAutomatic": "تلقائيًا، بعد كل تسليم",
+    "gradeBasis": "الدرجة المُرسلة",
+    "gradeBasisAdjusted": "الدرجة المعدَّلة حسب الصعوبة",
+    "gradeBasisRaw": "الدرجة الخام",
+    "gradeMode": "نوع الدرجة",
+    "gradeModeDraft": "درجة مسودة فقط",
+    "gradeModeAssigned": "تعيين الدرجة وإعادتها",
+    "postButton": "النشر إلى Google Classroom",
+    "postedToast": "تم النشر إلى Google Classroom.",
+    "postFailed": "تعذّر النشر إلى Google Classroom.",
+    "updateFailed": "تعذّر تحديث هذه الإعدادات."
+  }
 }

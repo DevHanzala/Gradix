@@ -2,7 +2,7 @@
 
 Branch: `feature/google-classroom`. Resume here after a context reset: read this file first.
 
-## Status: sections 1-2 done, starting section 3
+## Status: sections 1-3 done, starting section 4
 
 ## Architecture decisions
 
@@ -121,11 +121,43 @@ Branch: `feature/google-classroom`. Resume here after a context reset: read this
   `ClassroomLinkStatus` badge + "Sync roster" button (visible to whoever can see that group). New
   `groups.classroom.*` i18n keys (en/ur/ar/fa; sd falls back to English, matching its existing `{}` file).
 
+## What's built so far (section 3)
+
+- `coursework.service.js`: `postToClassroomService` (one or more linked classes at once), which for each
+  selected link enrolls the group via the existing `enrollGroupService`, then either creates a new
+  CourseWork item or patches the existing one (title/description/maxPoints/due date), storing/updating
+  the matching `classroom_coursework_links` row. `listClassroomPostingsService` (for the publish-flow UI)
+  and `updateCourseworkSettingsService` (changes sync mode / grade basis / grade mode on an existing
+  posting without touching Google).
+- **Decision**: `maxPoints` is computed the same way the rest of the codebase already computes an
+  assessment's maximum achievable score — `SUM(question_count * positive_marks)` over `question_blocks`
+  (the same formula `studentAnalyticsRepository.js`'s `planned_marks` uses) — not a new concept.
+- **Decision**: the CourseWork's description is a short fixed string with the Gradix assessment link
+  (`/student/assessments/:id/take`), translated via the instructor's own language preference (new
+  backend locale key `classroom.courseworkDescription`, en/ur/ar/fa/sd); the actual multilingual exam
+  content lives in Gradix, Classroom is just the entry point.
+- **Known limitation**: always posts to the whole class (`assigneeMode: ALL_STUDENTS`). Assigning to a
+  subset of students would need each Gradix student's Google-side profile id, which roster sync currently
+  discards after matching by email; deferred rather than added speculatively.
+- `updateCourseworkLink` in the repository was rewritten to only touch the columns actually passed in
+  (dynamic `SET`), because a naive "set every column, COALESCE if absent" version would have silently
+  wiped `due_at` back to NULL on a settings-only update (caught before it shipped).
+- Routes: `GET /assessments/:id/postings`, `POST /assessments/:id/post`, `PUT /postings/:id` — same
+  `instructor|admin|super_admin` staff gate as roster routes, with `requireAssessmentAccess` (owner or
+  super_admin only, matching the rest of assessment management) plus `requireGroup` on each selected link.
+- Tests: `tests/googleClassroomCoursework.test.js` (7 tests) — maxPoints computed correctly + group
+  enrolled, due date UTC conversion, re-post patches instead of duplicating, title edits propagate,
+  settings default/override/update, non-owner forbidden, empty selection rejected.
+- Frontend: `PostToClassroomModal.jsx` (lists already-posted classes with editable sync/grade settings,
+  plus not-yet-posted linked classes to post to), wired into `AssessmentDetail.jsx` as a "Post to Google
+  Classroom" action button shown once the assessment is published and Classroom is enabled. New
+  `detail.classroom.*` i18n keys (en/ur/ar/fa; sd falls back to English).
+
 ## Section checklist
 
 - [x] 1. Connect a teacher's Google account
-- [ ] 2. Import classes as groups
-- [ ] 3. Post assessments to Classroom
+- [x] 2. Import classes as groups
+- [x] 3. Post assessments to Classroom
 - [ ] 4. Send grades back
 - [ ] 5. UI and notifications
 - [ ] 6. Security and privacy

@@ -12,5 +12,27 @@
   "noSources": "منبع یا پیوندی وجود ندارد.",
   "objectivesAndPublishing": "اهداف و انتشار",
   "printPaper": "چاپ برگه",
-  "state": "وضعیت"
+  "state": "وضعیت",
+  "classroom": {
+    "title": "گوگل کلس‌روم",
+    "loadFailed": "کلاس‌های گوگل کلس‌روم شما بارگذاری نشد.",
+    "posted": "ارسال‌شده به",
+    "postToMore": "ارسال به کلاس‌های بیشتر",
+    "noMoreClasses": "این آزمون قبلاً به همه کلاس‌های وارد‌شده ارسال شده است.",
+    "maxPoints": "از {{points}} نمره",
+    "due": "مهلت {{date}}",
+    "syncMode": "همگام‌سازی نمره",
+    "syncManual": "دستی، با کلیک من روی همگام‌سازی",
+    "syncAutomatic": "خودکار، پس از هر ارسال",
+    "gradeBasis": "نمره ارسالی",
+    "gradeBasisAdjusted": "نمره تعدیل‌شده بر اساس دشواری",
+    "gradeBasisRaw": "نمره خام",
+    "gradeMode": "نوع نمره",
+    "gradeModeDraft": "فقط نمره پیش‌نویس",
+    "gradeModeAssigned": "نمره نهایی و بازگرداندن",
+    "postButton": "ارسال به گوگل کلس‌روم",
+    "postedToast": "به گوگل کلس‌روم ارسال شد.",
+    "postFailed": "ارسال به گوگل کلس‌روم ممکن نشد.",
+    "updateFailed": "این تنظیمات به‌روزرسانی نشد."
+  }
 }

@@ -12,5 +12,27 @@
   "noSources": "No resources or links.",
   "objectivesAndPublishing": "Objectives & publishing",
   "printPaper": "Print paper",
-  "state": "State"
+  "state": "State",
+  "classroom": {
+    "title": "Google Classroom",
+    "loadFailed": "Could not load your Google Classroom classes.",
+    "posted": "Posted to",
+    "postToMore": "Post to more classes",
+    "noMoreClasses": "This is already posted to every class you have imported.",
+    "maxPoints": "Out of {{points}} points",
+    "due": "due {{date}}",
+    "syncMode": "Grade sync",
+    "syncManual": "Manually, when I click Sync",
+    "syncAutomatic": "Automatically, after each submission",
+    "gradeBasis": "Grade sent",
+    "gradeBasisAdjusted": "Difficulty-adjusted score",
+    "gradeBasisRaw": "Raw score",
+    "gradeMode": "Grade type",
+    "gradeModeDraft": "Draft grade only",
+    "gradeModeAssigned": "Assigned grade and return",
+    "postButton": "Post to Google Classroom",
+    "postedToast": "Posted to Google Classroom.",
+    "postFailed": "Could not post to Google Classroom.",
+    "updateFailed": "Could not update these settings."
+  }
 }

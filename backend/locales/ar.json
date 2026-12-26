@@ -96,6 +96,9 @@
     "noPractice": "الأسئلة التدريبية غير متاحة لهذا التقييم.",
     "footer": "أُنشئ بواسطة Gradix."
   },
+  "classroom": {
+    "courseworkDescription": "افتح هذا التقييم على Gradix: {{url}}"
+  },
   "paper": {
     "teacher": "المعلم",
     "subject": "المادة",

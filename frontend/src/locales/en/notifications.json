@@ -13,6 +13,6 @@
     "results_ready": "Your results for {{title}} are ready: {{percentage}}.",
     "classroom_reconnect_needed": "Your Google Classroom connection needs to be reconnected.",
     "classroom_roster_synced": "Google Classroom roster sync finished for {{groupName}}.",
-    "classroom_grades_synced": "Google Classroom grade sync finished for {{title}}."
+    "classroom_grades_synced": "Google Classroom grade sync finished for {{title}}: {{synced}} synced, {{failed}} failed."
   }
 }

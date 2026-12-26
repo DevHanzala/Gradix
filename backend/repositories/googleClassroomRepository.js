@@ -104,3 +104,83 @@ export const listCourseLinksForInstructor = async (userId) => {
   );
   return rows;
 };
+
+// ==================== classroom_coursework_links ====================
+
+export const getCourseworkLink = async (assessmentId, courseLinkId) => {
+  const { rows } = await db.query(`SELECT * FROM classroom_coursework_links WHERE assessment_id = $1 AND course_link_id = $2`, [
+    assessmentId,
+    courseLinkId,
+  ]);
+  return rows[0] || null;
+};
+
+export const getCourseworkLinkById = async (id) => {
+  const { rows } = await db.query(`SELECT * FROM classroom_coursework_links WHERE id = $1`, [id]);
+  return rows[0] || null;
+};
+
+export const createCourseworkLink = async ({ assessmentId, courseLinkId, googleCourseworkId, maxPoints, dueAt, syncMode, gradeBasis, gradeMode }) => {
+  const { rows } = await db.query(
+    `INSERT INTO classroom_coursework_links (assessment_id, course_link_id, google_coursework_id, max_points, due_at, sync_mode, grade_basis, grade_mode)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+    [assessmentId, courseLinkId, googleCourseworkId, maxPoints, dueAt, syncMode, gradeBasis, gradeMode]
+  );
+  return rows[0];
+};
+
+/** Only the fields present in `fields` are changed; omit a key to leave its column untouched. */
+export const updateCourseworkLink = async (id, fields = {}) => {
+  const columns = { maxPoints: "max_points", dueAt: "due_at", syncMode: "sync_mode", gradeBasis: "grade_basis", gradeMode: "grade_mode" };
+  const sets = [];
+  const values = [id];
+  for (const [key, column] of Object.entries(columns)) {
+    if (fields[key] === undefined) continue;
+    values.push(fields[key]);
+    sets.push(`${column} = $${values.length}`);
+  }
+  if (!sets.length) return getCourseworkLinkById(id);
+  const { rows } = await db.query(
+    `UPDATE classroom_coursework_links SET ${sets.join(", ")}, updated_at = NOW() WHERE id = $1 RETURNING *`,
+    values
+  );
+  return rows[0] || null;
+};
+
+export const listCourseworkLinksForAssessment = async (assessmentId) => {
+  const { rows } = await db.query(
+    `SELECT ccl.*, gcl.course_name, gcl.section, gcl.group_id, g.name AS group_name
+     FROM classroom_coursework_links ccl
+     JOIN google_course_links gcl ON gcl.id = ccl.course_link_id
+     JOIN groups g ON g.id = gcl.group_id
+     WHERE ccl.assessment_id = $1
+     ORDER BY ccl.created_at`,
+    [assessmentId]
+  );
+  return rows;
+};
+
+// ==================== classroom_grade_sync_log ====================
+
+export const upsertGradeSyncLog = async ({ courseworkLinkId, studentId, attemptId, status, reason, synced }) => {
+  const { rows } = await db.query(
+    `INSERT INTO classroom_grade_sync_log (coursework_link_id, student_id, attempt_id, status, reason, synced_at)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT (coursework_link_id, student_id) DO UPDATE SET
+       attempt_id = EXCLUDED.attempt_id, status = EXCLUDED.status, reason = EXCLUDED.reason,
+       synced_at = EXCLUDED.synced_at, updated_at = NOW()
+     RETURNING *`,
+    [courseworkLinkId, studentId, attemptId || null, status, reason || null, synced ? new Date() : null]
+  );
+  return rows[0];
+};
+
+export const listGradeSyncLog = async (courseworkLinkId) => {
+  const { rows } = await db.query(
+    `SELECT gsl.*, u.name AS student_name, u.email AS student_email
+     FROM classroom_grade_sync_log gsl JOIN users u ON u.id = gsl.student_id
+     WHERE gsl.coursework_link_id = $1 ORDER BY u.name`,
+    [courseworkLinkId]
+  );
+  return rows;
+};

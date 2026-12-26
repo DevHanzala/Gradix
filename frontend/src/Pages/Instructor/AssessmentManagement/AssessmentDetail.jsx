@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FaBinoculars, FaChartBar, FaDatabase, FaEdit, FaLink, FaListOl, FaPrint, FaUserPlus } from "react-icons/fa";
+import { FaBinoculars, FaChartBar, FaDatabase, FaEdit, FaGoogle, FaLink, FaListOl, FaPrint, FaUserPlus } from "react-icons/fa";
 import AssessmentStatus, { StatusSteps } from "../../../components/assessment/AssessmentStatus.jsx";
 import useAssessmentStore from "../../../store/assessmentStore.js";
 import PhysicalPaperModal from "../../../components/PhysicalPaperModal.jsx";
+import PostToClassroomModal from "../../../components/PostToClassroomModal.jsx";
+import { fetchClassroomEnabledApi } from "../../../api/classroom.api.js";
 import ExamControlsCard from "../../../components/assessment/ExamControlsCard.jsx";
 import { Alert, Button, Card, CardBody, CardHeader, PageHeader, PageSpinner, ResponsiveTable } from "../../../components/ui";
 import { errorMessage } from "../../../utils/forms.js";
@@ -18,6 +20,14 @@ function AssessmentDetail() {
   const [assessment, setAssessment] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [paperOpen, setPaperOpen] = useState(false);
+  const [classroomOpen, setClassroomOpen] = useState(false);
+  const [classroomEnabled, setClassroomEnabled] = useState(false);
+
+  useEffect(() => {
+    fetchClassroomEnabledApi()
+      .then((res) => setClassroomEnabled(res.data.data.enabled))
+      .catch(() => setClassroomEnabled(false));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +94,11 @@ function AssessmentDetail() {
             <Button to={`/instructor/assessments/${id}/analytics`} variant="secondary" icon={FaChartBar}>
               {t("assessments.results")}
             </Button>
+            {classroomEnabled && assessment.status === "published" && (
+              <Button variant="secondary" icon={FaGoogle} onClick={() => setClassroomOpen(true)}>
+                {t("detail.classroom.postButton")}
+              </Button>
+            )}
           </>
         }
       />
@@ -189,6 +204,7 @@ function AssessmentDetail() {
       </div>
 
       <PhysicalPaperModal isOpen={paperOpen} onClose={() => setPaperOpen(false)} assessmentId={assessment.id} assessmentTitle={assessment.title} />
+      <PostToClassroomModal isOpen={classroomOpen} onClose={() => setClassroomOpen(false)} assessmentId={assessment.id} />
     </>
   );
 }

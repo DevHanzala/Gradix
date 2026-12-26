@@ -15,6 +15,11 @@ import {
   importCourseService,
   syncRosterService,
 } from "../services/integrations/googleClassroom/roster.service.js";
+import {
+  postToClassroomService,
+  listClassroomPostingsService,
+  updateCourseworkSettingsService,
+} from "../services/integrations/googleClassroom/coursework.service.js";
 
 const router = express.Router();
 const handle = (fn, status = 200) => async (req, res, next) => {
@@ -55,5 +60,10 @@ router.get("/links", authorizeRoles("instructor"), handle((req) => listMyClassro
 // (enforced by requireGroup inside the service, via group membership).
 router.get("/groups/:groupId/link", staff, handle((req) => getGroupClassroomLinkService(req.user, req.params.groupId)));
 router.post("/links/:linkId/sync", staff, handle((req) => syncRosterService(req.user, Number.parseInt(req.params.linkId, 10) || 0)));
+
+// Posting assessments as Classroom coursework and reading/updating a posting's sync settings.
+router.get("/assessments/:assessmentId/postings", staff, handle((req) => listClassroomPostingsService(req.params.assessmentId, req.user)));
+router.post("/assessments/:assessmentId/post", staff, handle((req) => postToClassroomService(req.user, req.params.assessmentId, req.body)));
+router.put("/postings/:courseworkLinkId", staff, handle((req) => updateCourseworkSettingsService(req.user, req.params.courseworkLinkId, req.body)));
 
 export default router;

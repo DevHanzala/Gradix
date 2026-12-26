@@ -96,6 +96,9 @@
     "noPractice": "پرسش‌های تمرینی برای این آزمون در دسترس نیست.",
     "footer": "تهیه‌شده توسط Gradix."
   },
+  "classroom": {
+    "courseworkDescription": "این آزمون را در Gradix باز کنید: {{url}}"
+  },
   "paper": {
     "teacher": "معلم",
     "subject": "درس",

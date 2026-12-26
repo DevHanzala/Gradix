@@ -96,6 +96,9 @@
     "noPractice": "اس امتحان کے لیے مشقی سوالات دستیاب نہیں۔",
     "footer": "Gradix کی تیار کردہ۔"
   },
+  "classroom": {
+    "courseworkDescription": "Gradix پر یہ اسیسمنٹ کھولیں: {{url}}"
+  },
   "paper": {
     "teacher": "استاد",
     "subject": "مضمون",

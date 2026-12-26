@@ -13,6 +13,6 @@
     "results_ready": "نتایج شما در {{title}} آماده است: {{percentage}}.",
     "classroom_reconnect_needed": "اتصال Google Classroom شما باید دوباره برقرار شود.",
     "classroom_roster_synced": "همگام‌سازی فهرست Google Classroom برای {{groupName}} پایان یافت.",
-    "classroom_grades_synced": "همگام‌سازی نمرات Google Classroom برای {{title}} پایان یافت."
+    "classroom_grades_synced": "همگام‌سازی نمرات Google Classroom برای {{title}} پایان یافت: {{synced}} همگام‌شده، {{failed}} ناموفق."
   }
 }

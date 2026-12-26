@@ -13,6 +13,6 @@
     "results_ready": "{{title}} کے لیے آپ کے نتائج تیار ہیں: {{percentage}}۔",
     "classroom_reconnect_needed": "آپ کے گوگل کلاس روم کنکشن کو دوبارہ منسلک کرنا ضروری ہے۔",
     "classroom_roster_synced": "{{groupName}} کے لیے گوگل کلاس روم روسٹر مطابقت مکمل ہو گئی۔",
-    "classroom_grades_synced": "{{title}} کے لیے گوگل کلاس روم گریڈ مطابقت مکمل ہو گئی۔"
+    "classroom_grades_synced": "{{title}} کے لیے گوگل کلاس روم گریڈ مطابقت مکمل ہو گئی: {{synced}} ہم آہنگ، {{failed}} ناکام۔"
   }
 }

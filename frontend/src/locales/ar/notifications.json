@@ -13,6 +13,6 @@
     "results_ready": "نتائجك في {{title}} جاهزة: {{percentage}}.",
     "classroom_reconnect_needed": "يلزم إعادة ربط اتصال Google Classroom الخاص بك.",
     "classroom_roster_synced": "انتهت مزامنة قائمة Google Classroom لـ {{groupName}}.",
-    "classroom_grades_synced": "انتهت مزامنة درجات Google Classroom لـ {{title}}."
+    "classroom_grades_synced": "انتهت مزامنة درجات Google Classroom لـ {{title}}: تمت مزامنة {{synced}}، وفشلت {{failed}}."
   }
 }

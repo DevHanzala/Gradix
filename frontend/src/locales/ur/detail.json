@@ -12,5 +12,27 @@
   "noSources": "کوئی وسائل یا لنکس نہیں۔",
   "objectivesAndPublishing": "مقاصد اور اشاعت",
   "printPaper": "پرچہ پرنٹ کریں",
-  "state": "حالت"
+  "state": "حالت",
+  "classroom": {
+    "title": "گوگل کلاس روم",
+    "loadFailed": "آپ کی گوگل کلاس روم کلاسز لوڈ نہیں ہو سکیں۔",
+    "posted": "یہاں پوسٹ کیا گیا",
+    "postToMore": "مزید کلاسز میں پوسٹ کریں",
+    "noMoreClasses": "یہ آپ کی درآمد کردہ ہر کلاس میں پہلے ہی پوسٹ ہو چکا ہے۔",
+    "maxPoints": "{{points}} پوائنٹس میں سے",
+    "due": "آخری تاریخ {{date}}",
+    "syncMode": "گریڈ ہم آہنگی",
+    "syncManual": "دستی طور پر، جب میں Sync پر کلک کروں",
+    "syncAutomatic": "ہر جمع کرانے کے بعد خودکار طور پر",
+    "gradeBasis": "بھیجا گیا گریڈ",
+    "gradeBasisAdjusted": "مشکل کے لحاظ سے ایڈجسٹ شدہ نمبر",
+    "gradeBasisRaw": "خام نمبر",
+    "gradeMode": "گریڈ کی قسم",
+    "gradeModeDraft": "صرف مسودہ گریڈ",
+    "gradeModeAssigned": "گریڈ تفویض اور واپس کریں",
+    "postButton": "گوگل کلاس روم پر پوسٹ کریں",
+    "postedToast": "گوگل کلاس روم پر پوسٹ ہو گیا۔",
+    "postFailed": "گوگل کلاس روم پر پوسٹ نہیں ہو سکا۔",
+    "updateFailed": "یہ ترتیبات اپ ڈیٹ نہیں ہو سکیں۔"
+  }
 }
