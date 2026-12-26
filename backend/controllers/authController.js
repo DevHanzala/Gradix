@@ -14,6 +14,8 @@ import {
   registerStudentService,
   formatUserResponse,
   setLanguagePreferenceService,
+  refreshAccessTokenService,
+  revokeRefreshTokenService,
 } from "../services/auth.service.js";
 
 /** Map known service error codes to HTTP responses; anything else goes to the error middleware. */
@@ -42,6 +44,29 @@ const handleError = (error, res, next) => {
   return next(error);
 };
 
+/**
+ * The refresh token lives only in an httpOnly cookie, scoped to /api/auth so no other route
+ * ever sees it. Cross-origin in production (separate frontend/API domains) needs SameSite=None,
+ * which browsers only honour together with Secure; locally (plain http://localhost) Lax is both
+ * sufficient (same site) and works without HTTPS.
+ */
+const REFRESH_COOKIE_NAME = "gradix_refresh";
+const isProd = () => process.env.NODE_ENV === "production";
+
+const setRefreshCookie = (res, token, expiresAt) => {
+  res.cookie(REFRESH_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: isProd(),
+    sameSite: isProd() ? "none" : "lax",
+    path: "/api/auth",
+    expires: expiresAt,
+  });
+};
+
+const clearRefreshCookie = (res) => {
+  res.clearCookie(REFRESH_COOKIE_NAME, { httpOnly: true, secure: isProd(), sameSite: isProd() ? "none" : "lax", path: "/api/auth" });
+};
+
 export const signup = async (req, res, next) => {
   try {
     const { name, email, password, language } = req.body || {};
@@ -59,7 +84,8 @@ export const signup = async (req, res, next) => {
 export const googleAuth = async (req, res, next) => {
   try {
     const { idToken } = req.body || {};
-    const { user, token } = await googleAuthService({ idToken });
+    const { user, token, refreshToken, refreshExpiresAt } = await googleAuthService({ idToken });
+    setRefreshCookie(res, refreshToken, refreshExpiresAt);
     res.status(200).json({
       success: true,
       message: "Google authentication successful",
@@ -74,7 +100,8 @@ export const googleAuth = async (req, res, next) => {
 export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body || {};
-    const { user, token } = await loginService({ email, password });
+    const { user, token, refreshToken, refreshExpiresAt } = await loginService({ email, password });
+    setRefreshCookie(res, refreshToken, refreshExpiresAt);
     res.status(200).json({
       success: true,
       message: "Logged in successfully",
@@ -83,6 +110,28 @@ export const login = async (req, res, next) => {
     });
   } catch (error) {
     handleError(error, res, next);
+  }
+};
+
+/** Silent renewal: the frontend calls this after a 401 instead of forcing the user to log in again. */
+export const refresh = async (req, res, next) => {
+  try {
+    const { user, token, refreshToken, refreshExpiresAt } = await refreshAccessTokenService(req.cookies?.[REFRESH_COOKIE_NAME]);
+    setRefreshCookie(res, refreshToken, refreshExpiresAt);
+    res.status(200).json({ success: true, user: formatUserResponse(user), token });
+  } catch (error) {
+    clearRefreshCookie(res);
+    handleError(error, res, next);
+  }
+};
+
+export const logout = async (req, res, next) => {
+  try {
+    await revokeRefreshTokenService(req.cookies?.[REFRESH_COOKIE_NAME]);
+    clearRefreshCookie(res);
+    res.status(200).json({ success: true, message: "Logged out." });
+  } catch (error) {
+    next(error);
   }
 };
 

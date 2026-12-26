@@ -119,6 +119,8 @@ const INSTRUCTOR_ROUTES = [
   { path: "/instructor/live/:id", page: LiveHost },
 ];
 
+import SessionWatcher from "./components/SessionWatcher.jsx";
+
 /* Layouts */
 import MainLayout from "./layouts/MainLayout";
 import PublicLayout from "./layouts/PublicLayout";
@@ -154,6 +156,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      <SessionWatcher />
 
       <Suspense fallback={<LoadingFallback />}>
         <Routes>

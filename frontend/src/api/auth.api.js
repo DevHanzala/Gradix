@@ -28,6 +28,10 @@ export const resetPasswordApi = (data) =>
 export const resendVerificationApi = (email) =>
   apiClient.post("/auth/resend-verification", { email });
 
+// __isAuthRefresh marks this so apiClient's own 401 handling never tries to intercept or
+// retry it (that would recurse): it reads the httpOnly refresh cookie, never the access token.
+export const logoutApi = () => apiClient.post("/auth/logout", {}, { __isAuthRefresh: true });
+
 /* =========================
    Admin / Instructor
 ========================= */

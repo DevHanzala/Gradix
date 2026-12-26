@@ -32,14 +32,70 @@ import {
 } from "../helper/emailService.js";
 import { validatePasswordStrength, validateRoleChange, VALID_ROLES } from "../validator/user.validator.js";
 import { AppError } from "../utils/AppError.js";
+import {
+  insertRefreshToken,
+  findRefreshTokenByHash,
+  revokeRefreshTokenByHash,
+  revokeAllRefreshTokensForUser,
+} from "../repositories/refreshTokenRepository.js";
 
 const BCRYPT_ROUNDS = 12;
-const TOKEN_TTL = "24h";
+// Short-lived: a stolen access token (readable by any XSS, since the frontend keeps it in
+// localStorage) is only useful for a few minutes. The refresh token below is what actually
+// keeps a session alive; it never touches JS-readable storage.
+const ACCESS_TOKEN_TTL = "15m";
+const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 // Compared against when the account does not exist, so timing does not reveal it.
 const DUMMY_HASH = bcrypt.hashSync("gradix-dummy-password", BCRYPT_ROUNDS);
 
 const signToken = (user) =>
-  jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: TOKEN_TTL });
+  jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_TTL });
+
+const hashRefreshToken = (raw) => crypto.createHash("sha256").update(raw).digest("hex");
+
+const SESSION_EXPIRED = () => new AppError("INVALID_REFRESH_TOKEN", 401, "Your session has expired. Please log in again.");
+
+/** New opaque refresh token for a user, stored only as a hash. */
+const issueRefreshToken = async (userId) => {
+  const raw = crypto.randomBytes(48).toString("hex");
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+  await insertRefreshToken(userId, hashRefreshToken(raw), expiresAt);
+  return { refreshToken: raw, refreshExpiresAt: expiresAt };
+};
+
+/** A full session: a short-lived access token plus a new rotating refresh token. */
+const issueSession = async (user) => ({ token: signToken(user), ...(await issueRefreshToken(user.id)) });
+
+// 3b. REFRESH (rotates the refresh token and issues a new access token)
+export const refreshAccessTokenService = async (rawRefreshToken) => {
+  if (!rawRefreshToken || typeof rawRefreshToken !== "string") throw SESSION_EXPIRED();
+
+  const tokenHash = hashRefreshToken(rawRefreshToken);
+  const row = await findRefreshTokenByHash(tokenHash);
+  if (!row) throw SESSION_EXPIRED();
+
+  if (row.revoked_at) {
+    // This token was already rotated away (or revoked) once before: presenting it again means
+    // it was copied somewhere it shouldn't have been. Treat the whole session family as
+    // compromised rather than trust it.
+    await revokeAllRefreshTokensForUser(row.user_id);
+    throw SESSION_EXPIRED();
+  }
+  if (new Date(row.expires_at) < new Date()) throw SESSION_EXPIRED();
+
+  const user = await getUserById(row.user_id);
+  if (!user || user.deleted_at) throw SESSION_EXPIRED();
+
+  const session = await issueSession(user);
+  await revokeRefreshTokenByHash(tokenHash, hashRefreshToken(session.refreshToken));
+  return { user, ...session };
+};
+
+// 3c. LOGOUT (best-effort revoke; always succeeds)
+export const revokeRefreshTokenService = async (rawRefreshToken) => {
+  if (!rawRefreshToken || typeof rawRefreshToken !== "string") return;
+  await revokeRefreshTokenByHash(hashRefreshToken(rawRefreshToken));
+};
 
 const normalizeEmail = (email) => (typeof email === "string" ? email.trim().toLowerCase() : "");
 
@@ -114,7 +170,7 @@ export const googleAuthService = async ({ idToken }) => {
     user = await createGoogleUser(name || email.split("@")[0], email, uid, "student");
   }
 
-  return { user, token: signToken(user) };
+  return { user, ...(await issueSession(user)) };
 };
 
 // 3. LOGIN
@@ -135,7 +191,7 @@ export const loginService = async ({ email, password }) => {
     throw new AppError("EMAIL_NOT_VERIFIED", 403, "Please verify your email before logging in.");
   }
 
-  return { user, token: signToken(user) };
+  return { user, ...(await issueSession(user)) };
 };
 
 // 4. VERIFY EMAIL

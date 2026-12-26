@@ -26,6 +26,7 @@ const linkFor = (n, role) => {
 function NotificationBell() {
   const { t } = useTranslation();
   const role = useAuthStore((s) => s.user?.role);
+  const token = useAuthStore((s) => s.token);
   const [data, setData] = useState({ items: [], unread: 0 });
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
@@ -37,16 +38,36 @@ function NotificationBell() {
       const res = await fetchNotificationsApi();
       setData(res.data.data);
       setError(false);
-    } catch {
-      setError(true);
+    } catch (err) {
+      // A 401 here means the session just ended (apiClient already acted on it); stop
+      // polling instead of flagging it as a load error.
+      if (err?.response?.status !== 401) setError(true);
     }
   }, []);
 
+  // Only while logged in, never while the tab is hidden, and every 60s.
   useEffect(() => {
-    load();
-    const timer = setInterval(load, POLL_MS);
-    return () => clearInterval(timer);
-  }, [load]);
+    if (!token) return undefined;
+    let timer = null;
+    const start = () => {
+      load();
+      timer = setInterval(load, POLL_MS);
+    };
+    const stop = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+    };
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+    if (!document.hidden) start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [token, load]);
 
   useEffect(() => {
     if (!open) return undefined;

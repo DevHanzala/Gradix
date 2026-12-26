@@ -10,7 +10,11 @@ const socketOrigin = () => {
 };
 
 /**
- * Open a live-session socket. auth: { token } for a teacher or { liveToken } for a participant.
+ * Open a live-session socket. auth: { token } for a teacher or { liveToken } for a participant,
+ * or a callback(cb) that calls back with one of those. Socket.IO calls a callback-style `auth`
+ * fresh before every (re)connection attempt; pass one for a teacher's host/projector socket so
+ * a reconnect after their access token has silently refreshed still authenticates (the access
+ * token is short-lived; a static object captured once would go stale on a long class).
  * It reconnects by itself; screens refetch their state on every (re)connect.
  */
 export const openLiveSocket = (auth) =>

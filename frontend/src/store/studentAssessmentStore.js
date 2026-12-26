@@ -124,18 +124,20 @@ const useStudentAssessmentStore = create((set, get) => {
       });
       return true;
     } catch (error) {
-      if (isNetworkError(error)) {
-        set({ saveStatus: "offline" });
-        scheduleRetry();
+      // ATTEMPT_CLOSED is the one failure that really means "stop trying": the server will
+      // never accept this answer, so there is nothing to keep pending. Everything else —
+      // network errors, and an access token that expired mid-exam (apiClient already tries a
+      // silent refresh first; this only happens if that also failed) — is treated as
+      // transient: the answer stays pending and is retried, never silently dropped.
+      if (errorCode(error) === "ATTEMPT_CLOSED") {
+        const stillPending = { ...get().pending };
+        delete stillPending[questionId];
+        set({ pending: stillPending, saveStatus: "error" });
+        await get().loadAttempt(get().assessmentId);
         return false;
       }
-      const code = errorCode(error);
-      const stillPending = { ...get().pending };
-      delete stillPending[questionId];
-      set({ pending: stillPending, saveStatus: "error" });
-      if (code === "ATTEMPT_CLOSED") {
-        await get().loadAttempt(get().assessmentId);
-      }
+      set({ saveStatus: "offline" });
+      scheduleRetry();
       return false;
     }
   };

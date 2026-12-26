@@ -15,6 +15,7 @@ import {
   changeUserRoleApi,
   deleteUserApi,
   setLanguageApi,
+  logoutApi,
 } from "../api/auth.api";
 import i18n from "../i18n/index.js";
 
@@ -28,6 +29,12 @@ const useAuthStore = create(
     (set) => ({
       token: null,
       user: null,
+
+      /** Updates the access token after a silent refresh, without touching `user`. */
+      setToken: (token) => {
+        localStorage.setItem("token", token);
+        set({ token });
+      },
 
       /* =========================
          Language (UI now; saved to the account when signed in)
@@ -208,7 +215,11 @@ const useAuthStore = create(
       ========================= */
 
       logout: () => {
+        // Best-effort: revoke the refresh cookie server-side too. Never blocks signing out
+        // locally (the user must be able to leave even if the request fails).
+        logoutApi().catch(() => {});
         localStorage.removeItem("token");
+        localStorage.removeItem("auth-storage");
         set({ token: null, user: null });
       },
     }),

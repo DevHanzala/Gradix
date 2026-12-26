@@ -37,7 +37,7 @@ function LiveProjector() {
 
   useEffect(() => {
     load();
-    const socket = openLiveSocket({ token: localStorage.getItem("token") });
+    const socket = openLiveSocket((cb) => cb({ token: localStorage.getItem("token") }));
     socket.on("connect", () => socket.emit("live:watch", Number(id)));
     socket.on("live:board", setView);
     return () => socket.close();

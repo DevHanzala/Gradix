@@ -17,8 +17,9 @@ export const protect = async (req, res, next) => {
     }
 
     if (!token) {
-      console.error(`❌ No token provided in request to ${req.method} ${req.originalUrl}`);
-      return res.status(401).json({ success: false, message: "No token provided" });
+      // Expected whenever a signed-out browser still has a stray request in flight; not an error.
+      console.debug(`No token provided in request to ${req.method} ${req.originalUrl}`);
+      return res.status(401).json({ success: false, code: "NO_TOKEN", message: "No token provided" });
     }
 
     // Verify token
@@ -34,7 +35,7 @@ export const protect = async (req, res, next) => {
     const user = await findUserByEmail(decoded.email);
     if (!user) {
       console.warn(`⚠️ User not found for email: ${decoded.email} in ${req.method} ${req.originalUrl}`);
-      return res.status(401).json({ success: false, message: "User not found" });
+      return res.status(401).json({ success: false, code: "USER_NOT_FOUND", message: "User not found" });
     }
 
     // Ensure user has role (string)
@@ -47,8 +48,15 @@ export const protect = async (req, res, next) => {
     req.user = { id: user.id, email: user.email, role: user.role };
     next();
   } catch (error) {
+    // An expired access token is routine (it happens on every signed-in tab, by design, every
+    // 15 minutes) and the frontend recovers from it by itself via /auth/refresh; it is not worth
+    // an error-level log line. Anything else (a malformed or forged token) stays at error level.
+    if (error.name === "TokenExpiredError") {
+      console.debug(`Expired token for ${req.method} ${req.originalUrl}`);
+      return res.status(401).json({ success: false, code: "TOKEN_EXPIRED", message: "Token expired" });
+    }
     console.error(`❌ Token verification failed for ${req.method} ${req.originalUrl}: ${error.message}`);
-    res.status(401).json({ success: false, message: `Invalid token: ${error.message}` });
+    res.status(401).json({ success: false, code: "INVALID_TOKEN", message: `Invalid token: ${error.message}` });
   }
 };
 

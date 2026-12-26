@@ -73,7 +73,7 @@ function LiveHost() {
   }, [load]);
 
   useEffect(() => {
-    const socket = openLiveSocket({ token: localStorage.getItem("token") });
+    const socket = openLiveSocket((cb) => cb({ token: localStorage.getItem("token") }));
     const watch = () => socket.emit("live:watch", Number(id));
     socket.on("connect", watch);
     socket.on("live:board", (board) => setView(board));

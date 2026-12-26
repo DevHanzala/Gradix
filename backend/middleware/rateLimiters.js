@@ -30,6 +30,20 @@ export const aiLimiter = rateLimit({
   handler: json429("Too many AI requests. Please wait a few minutes and try again."),
 });
 
+/**
+ * For /auth/refresh and /auth/logout. Keyed by the refresh cookie itself (one bucket per
+ * session) rather than by IP, so a school lab or office NAT sharing one IP cannot exhaust
+ * each other's silent-refresh budget; falls back to IP when there is no cookie yet.
+ */
+export const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: isTest ? 1000 : 120,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  keyGenerator: (req) => req.cookies?.gradix_refresh || req.ip,
+  handler: json429("Too many requests. Please wait a few minutes and try again."),
+});
+
 /** Per-user limiter for the Google Classroom integration endpoints. */
 export const classroomLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

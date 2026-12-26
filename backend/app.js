@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 import authRoutes from "./routes/authRoutes.js";
 import assessmentRoutes from "./routes/assessmentRoutes.js";
 import resourceRoutes from "./routes/resourceRoutes.js";
@@ -52,6 +53,8 @@ app.use(
 
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+// Only the refresh-token cookie needs parsing; nothing else in the app reads cookies.
+app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/assessments", signImageUrls, assessmentRoutes);
